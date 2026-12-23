@@ -1,59 +1,121 @@
-# Build with AI — Concepts Practice Repository
+# Dependency Injection Deep Dive in .NET: Transient, Scoped, Singleton — Build with AI: Concepts (.NET 3)
 
-Practice code for the **Concepts** playlists (ZERO TO AI BUILDER). Standalone generic **library API** example (`/api/books`, Angular + .NET) — no other course required.
+Playlist: **dotnet** · Branch: `dotnet/dotnet3-dependency-injection-deep-dive-in-net-transient`
 
-## How to practice
-1. Watch the video. 2. `git checkout <branch>` from the table. 3. Read that branch's README: prompts + worked examples. 4. Try the prompt with your AI tool first, compare with `practice/`, run the verify checklist.
+Watch the video, try the prompts below with your AI tool, compare with `practice/`, then verify.
 
-Stack: Angular 22.3 / .NET 11 / EF Core 11. Placeholders only — never commit secrets. DTO = Data Transfer Object: carries only what needs to be sent/received.
+## Copy-paste AI prompts for your own project
 
-## Playlists & branches (47)
-| Playlist | Video | Branch |
-|---|---|---|
-| http | HTTP Requests, Headers & Responses — Build with AI: Concepts (C01) | [`http/c01-http-requests-headers-responses`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c01-http-requests-headers-responses) |
-| http | HTTP Verbs: All Nine, Honestly — Build with AI: Concepts (C02) | [`http/c02-http-verbs-all-nine-honestly`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c02-http-verbs-all-nine-honestly) |
-| http | HTTP Status Codes & Happy-Path Scenarios — Build with AI: Concepts (C03) | [`http/c03-http-status-codes-happy-path-scenarios`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c03-http-status-codes-happy-path-scenarios) |
-| http | Handling Every HTTP Failure — Build with AI: Concepts (C04) | [`http/c04-handling-every-http-failure`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c04-handling-every-http-failure) |
-| http | HTTPS: How It Works & Setting It Up in Angular — Build with AI: Concepts (C05) | [`http/c05-https-how-it-works-setting-it-up-in-angular`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c05-https-how-it-works-setting-it-up-in-angular) |
-| rest | REST Resources & URLs — Build with AI: Concepts (C06) | [`rest/c06-rest-resources-urls`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rest/c06-rest-resources-urls) |
-| rest | REST Querying: Filter, Sort, Page, Search — Build with AI: Concepts (C07) | [`rest/c07-rest-querying-filter-sort-page-search`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rest/c07-rest-querying-filter-sort-page-search) |
-| rest | REST Relationships, Actions, Stateless & Versioning — Build with AI: Concepts (C08) | [`rest/c08-rest-relationships-actions-stateless-versioning`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rest/c08-rest-relationships-actions-stateless-versioning) |
-| rest | REST in Practice: Angular + .NET End to End — Build with AI: Concepts (C09) | [`rest/c09-rest-in-practice-angular-net-end-to-end`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rest/c09-rest-in-practice-angular-net-end-to-end) |
-| cors | CORS & the Browser’s Rules: Origin, Headers & Preflight — Build with AI: Concepts | [`cors/cors1-cors-the-browser-s-rules-origin-headers-prefligh`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cors/cors1-cors-the-browser-s-rules-origin-headers-prefligh) |
-| cors | Fix CORS with AI: Exact Origins in .NET + Angular — Build with AI: Concepts | [`cors/cors2-fix-cors-with-ai-exact-origins-in-net-angular`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cors/cors2-fix-cors-with-ai-exact-origins-in-net-angular) |
-| orm-efcore | ORM & EF Core Basics: Objects to Tables — Build with AI: Concepts (C10) | [`orm-efcore/c10-orm-ef-core-basics-objects-to-tables`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/orm-efcore/c10-orm-ef-core-basics-objects-to-tables) |
-| orm-efcore | EF Core Relationships: One-to-Many, Many-to-Many, One-to-One — Build with AI: Concepts (C11) | [`orm-efcore/c11-ef-core-relationships-one-to-many-many-to-many-o`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/orm-efcore/c11-ef-core-relationships-one-to-many-many-to-many-o) |
-| orm-efcore | EF Core Simple Queries: LINQ, Tracking & the SQL It Generates — Build with AI: Concepts (C12) | [`orm-efcore/c12-ef-core-simple-queries-linq-tracking-the-sql-it`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/orm-efcore/c12-ef-core-simple-queries-linq-tracking-the-sql-it) |
-| orm-efcore | EF Core Complex Queries: Include, Projection, GroupBy, Paging — Build with AI: Concepts (C13) | [`orm-efcore/c13-ef-core-complex-queries-include-projection-group`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/orm-efcore/c13-ef-core-complex-queries-include-projection-group) |
-| repository | The Repository Pattern Explained: IBookRepository + EF Core — Build with AI: Concepts (Repository 1) | [`repository/repository1-the-repository-pattern-explained-ibookrep`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/repository/repository1-the-repository-pattern-explained-ibookrep) |
-| repository | Repository Pattern 2: Build It with AI in 5 Small Prompts — Build with AI: Concepts | [`repository/repository2-repository-pattern-2-build-it-with-ai-in`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/repository/repository2-repository-pattern-2-build-it-with-ai-in) |
-| solid-di | SOLID Explained: Single Responsibility + Open/Closed in C# — Build with AI: Concepts (SOLID 1) | [`solid-di/solid1-solid-explained-single-responsibility-open-close`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/solid-di/solid1-solid-explained-single-responsibility-open-close) |
-| solid-di | SOLID L + I + D Explained: Liskov, Interface Segregation, Dependency Inversion — Build with AI: Concepts (SOLID 2) | [`solid-di/solid2-solid-l-i-d-explained-liskov-interface-segregati`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/solid-di/solid2-solid-l-i-d-explained-liskov-interface-segregati) |
-| solid-di | Dependency Injection in Practice: Lifetimes + the Captive Dependency Trap — Build with AI: Concepts (SOLID 3) | [`solid-di/solid3-dependency-injection-in-practice-lifetimes-the-c`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/solid-di/solid3-dependency-injection-in-practice-lifetimes-the-c) |
-| dtos | DTOs: The Entity Never Leaves the API — Build with AI: Concepts | [`dtos/dto1-dtos-the-entity-never-leaves-the-api`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dtos/dto1-dtos-the-entity-never-leaves-the-api) |
-| dtos | Mapping DTOs with AI: Manual, Library, Projection — Build with AI: Concepts | [`dtos/dto2-mapping-dtos-with-ai-manual-library-projection`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dtos/dto2-mapping-dtos-with-ai-manual-library-projection) |
-| controllers | Controllers in ASP.NET Core: Anatomy, Routing & Model Binding — Build with AI: Concepts (CTRL1) | [`controllers/controllers1-controllers-in-asp-net-core-anatomy-rou`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/controllers/controllers1-controllers-in-asp-net-core-anatomy-rou) |
-| controllers | Thin Controllers & Correct Status Codes in .NET — Build with AI: Concepts | [`controllers/controllers2-thin-controllers-correct-status-codes-i`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/controllers/controllers2-thin-controllers-correct-status-codes-i) |
-| controllers | Build & Test a Controller with AI — One Endpoint at a Time (Controllers Part 3) | [`controllers/controllers3-build-test-a-controller-with-ai`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/controllers/controllers3-build-test-a-controller-with-ai) |
-| securing-apis | OAuth 2.0 & OIDC with PKCE — Never Collect Passwords (Concepts: Security1) | [`securing-apis/security1-oauth-2-0-oidc-with-pkce`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/securing-apis/security1-oauth-2-0-oidc-with-pkce) |
-| securing-apis | JWT Dissection: Claims, Decode vs Verify — Build with AI: Concepts (Security 2) | [`securing-apis/security2-jwt-dissection-claims-decode-vs-verify`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/securing-apis/security2-jwt-dissection-claims-decode-vs-verify) |
-| securing-apis | Secure Your API with Entra ID: [Authorize], Scopes & Policies (401 vs 403) | [`securing-apis/security3-secure-your-api-with-entra-id-authorize`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/securing-apis/security3-secure-your-api-with-entra-id-authorize) |
-| securing-apis | Angular Sign-In with MSAL: MsalGuard, MsalInterceptor & Token Expiry — Build with AI: Concepts (Security 4) | [`securing-apis/security4-angular-sign-in-with-msal-msalguard-msal`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/securing-apis/security4-angular-sign-in-with-msal-msalguard-msal) |
-| angular | Angular Components & Templates: Inputs Down, Outputs Up — Build with AI: Concepts (Angular 1) | [`angular/angular1-angular-components-templates-inputs-down-output`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular1-angular-components-templates-inputs-down-output) |
-| angular | Angular Signals & httpResource: Loading, Error, Empty, List — Build with AI: Concepts (Angular 2) | [`angular/angular2-angular-signals-httpresource-loading-error-empt`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular2-angular-signals-httpresource-loading-error-empt) |
-| angular | Angular Routing, Lazy Loading & Guards — Build with AI: Concepts (Angular 3) | [`angular/angular3-angular-routing-lazy-loading-guards`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular3-angular-routing-lazy-loading-guards) |
-| angular | Angular Services, Dependency Injection & HTTP Interceptors — Build with AI: Concepts (Angular 4) | [`angular/angular4-angular-services-dependency-injection-http-inte`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular4-angular-services-dependency-injection-http-inte) |
-| angular | Angular Signal Forms & Validation: Touched Errors and Server 400s — Build with AI: Concepts (Angular 5) | [`angular/angular5-angular-signal-forms-validation-touched-errors`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular5-angular-signal-forms-validation-touched-errors) |
-| angular | Angular Architecture & Testing: Feature Folders, Smart/Presentational, Fakes — Build with AI: Concepts (Angular 6) | [`angular/angular6-angular-architecture-testing-feature-folders-sm`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular6-angular-architecture-testing-feature-folders-sm) |
-| rxjs | Observables & Subjects | Build with AI: Concepts | [`rxjs/rxjs1-observables-subjects-build-with-ai-concepts`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rxjs/rxjs1-observables-subjects-build-with-ai-concepts) |
-| rxjs | Operators & the Search Pattern | Build with AI: Concepts | [`rxjs/rxjs2-operators-the-search-pattern-build-with-ai-conce`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rxjs/rxjs2-operators-the-search-pattern-build-with-ai-conce) |
-| rxjs | Signals, Errors & Cleanup | Build with AI: Concepts | [`rxjs/rxjs3-signals-errors-cleanup-build-with-ai-concepts`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rxjs/rxjs3-signals-errors-cleanup-build-with-ai-concepts) |
-| cicd | CI with GitHub Actions — Build with AI: Concepts | [`cicd/cicd1-ci-with-github-actions`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cicd/cicd1-ci-with-github-actions) |
-| cicd | CD to Azure with OIDC — Build with AI: Concepts | [`cicd/cicd2-cd-to-azure-with-oidc`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cicd/cicd2-cd-to-azure-with-oidc) |
-| cicd | Environments, Secrets & Rollback — Build with AI: Concepts | [`cicd/cicd3-environments-secrets-rollback`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cicd/cicd3-environments-secrets-rollback) |
-| dotnet | C# Essentials: Async Without Deadlocks — Never Use .Result (Concepts: DotNet1) | [`dotnet/dotnet1-c-essentials-async-without-deadlocks`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet1-c-essentials-async-without-deadlocks) |
-| dotnet | Program.cs Explained — Builder, Middleware Order & Configuration (Concepts: DotNet2) | [`dotnet/dotnet2-program-cs-explained`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet2-program-cs-explained) |
-| dotnet | Dependency Injection Deep Dive in .NET: Transient, Scoped, Singleton — Build with AI: Concepts (.NET 3) | [`dotnet/dotnet3-dependency-injection-deep-dive-in-net-transient`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet3-dependency-injection-deep-dive-in-net-transient) |
-| dotnet | Error Handling & Logging in .NET — ProblemDetails, ILogger, Correlation IDs (Concepts: DotNet4) | [`dotnet/dotnet4-error-handling-logging-in-net`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet4-error-handling-logging-in-net) |
-| dotnet | Validation & the Options Pattern — 400 Before Your Action Runs (Concepts: DotNet5) | [`dotnet/dotnet5-validation-the-options-pattern`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet5-validation-the-options-pattern) |
-| dotnet | Testing & Architecture in .NET: xUnit, WebApplicationFactory, Clean Layers (Concepts: .NET 6) | [`dotnet/dotnet6-testing-architecture-in-net-xunit-webapplication`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet6-testing-architecture-in-net-xunit-webapplication) |
+### DotNet3-P1 · Register services with lifetimes (build)
+```text
+Context: ASP.NET Core library API. IBookRepository.GetByIdAsync(int)
+returns Task<Book?>; Book has Id, Title, AuthorId;
+BookDto(int Id, string Title, int AuthorId); EfBookRepository takes
+LibraryDbContext; connection string named "Library" in configuration.
+Task: explain first which lifetime each service should get and why,
+based on what state it holds and whether it is thread-safe. Wait for
+my approval, then write the Program.cs registrations: AddDbContext
+(scoped by default), AddScoped<IBookRepository, EfBookRepository>(),
+AddSingleton<BookCatalogCache>() (ConcurrentDictionary-backed), and
+AddTransient<BookSlugGenerator>() (stateless). Then show
+BooksController(IBookRepository books) with GetById returning 404 for
+a null book and Ok(BookDto) 200 for a found book.
+Constraints: no new for dependencies outside Program.cs; no
+IServiceProvider in controllers.
+Acceptance checks: GET /api/books/7 returns 200 + BookDto JSON, a
+missing id returns 404; a fake IBookRepository can be passed to the
+controller constructor in a test with no container or database.
+Worked example from the video:
+builder.Services.AddScoped<IBookRepository, EfBookRepository>();
+builder.Services.AddSingleton<BookCatalogCache>();
+builder.Services.AddTransient<BookSlugGenerator>();
+```
+
+### DotNet3-P2 · Lifetime audit (review)
+```text
+Here are my registrations from Program.cs: [PASTE CODE]
+Audit every lifetime. Explain first, for each service: what state
+does it hold, is it thread-safe, who shares this instance, and when
+is it disposed? Then flag mismatches in a table: service, current
+lifetime, recommended lifetime, reason. Pay special attention to
+DbContext or repository types registered singleton, singletons
+holding per-request state, expensive transients resolved repeatedly,
+and disposable transients resolved inside a long-lived scope.
+Do not change code yet.
+Acceptance checks: every recommendation names the state/threading
+fact that forces it; anything wrapping a DbContext ends up scoped,
+or you explain exactly why not.
+Worked example: EfBookRepository is scoped because it wraps the
+scoped, non-thread-safe LibraryDbContext; BookSlugGenerator is
+transient because it is lightweight and stateless; BookCatalogCache
+is singleton only because its ConcurrentDictionary is thread-safe.
+```
+
+### DotNet3-P3 · Captive-dependency hunt and fix (review + fix)
+```text
+Here are my registrations and the constructors that consume them:
+[PASTE Program.cs REGISTRATIONS + CONSTRUCTORS]
+Hunt for captive dependencies: any longer-lived service capturing a
+shorter-lived one — singleton capturing scoped, singleton capturing
+transient, scoped capturing a transient that wraps scoped state.
+Explain first what breaks in each case (stale tracked data,
+thread-safety failures, disposed-object errors) and whether scope
+validation in Development would catch it. Then propose the smallest
+fix per finding: change the consumer's lifetime, or inject
+IServiceScopeFactory and create one scope per operation for genuine
+background work. Wait for my approval before changing code.
+Acceptance checks: no singleton's dependency graph reaches a scoped
+service; the app starts in Development with scope validation on;
+each fix is verified by two requests returning fresh data.
+Worked example from the video: AddSingleton<BookReportService>()
+injecting scoped IBookRepository is captive; fix with
+AddScoped<BookReportService>(), or a LoanReminderWorker that injects
+IServiceScopeFactory, calls CreateScope() per job, resolves
+IBookRepository inside the scope, and disposes the scope at job end.
+```
+
+### DotNet3-P4 · Remove the service locator (refactor)
+```text
+Here is a controller that injects IServiceProvider and calls
+GetRequiredService inside its actions: [PASTE CODE]
+Explain first which real dependencies the constructor is hiding,
+when a missing registration would surface, and why tests currently
+need to fake the whole container. Wait for my approval, then refactor
+to constructor injection: declare each dependency as a constructor
+parameter (primary constructor is fine) and delete every
+GetRequiredService/GetService call from the controller. If a
+dependency genuinely needs runtime choice, propose a factory
+registration in Program.cs instead of resolving in the action.
+Constraints: behaviour unchanged — null book still returns 404,
+found book still maps to BookDto and returns 200.
+Acceptance checks: no IServiceProvider remains in any controller;
+the controller can be unit-tested by passing a fake IBookRepository
+directly; GET /api/books/7 returns 200 and a missing id 404.
+```
+
+### DotNet3-P5 · Keyed services vs factory (build)
+```text
+Context: ASP.NET Core library API (.NET 8 or later) with
+IBookExporter implemented by CsvBookExporter and JsonBookExporter.
+Task: explain first when a keyed service fits (choice fixed where
+the dependency is injected) versus a factory (choice depends on
+runtime data such as a format value from the request). Wait for my
+approval, then register both exporters with AddKeyedScoped under the
+keys "csv" and "json", show an ExportService that always exports CSV
+via [FromKeyedServices("csv")] IBookExporter, and register
+Func<string, IBookExporter> as a scoped factory using
+GetRequiredKeyedService for the runtime-choice case.
+Constraints: unknown keys must fail loudly, not silently fall back.
+Acceptance checks: the CSV service exports CSV; the factory returns
+the JSON exporter for "json" and throws for an unregistered key;
+both exporters remain scoped, so neither can capture request state
+beyond one request.
+On-screen prompt from the video (full form):
+Audit dependency injection in my library API. List every
+registration in Program.cs with its lifetime, flag any singleton
+capturing a scoped service, and replace any IServiceProvider lookups
+inside controllers with constructor injection. Explain each change
+first, then verify GET /api/books/7 re
+
+## Worked example
+`GET /api/books/1` → `200` + BookDto JSON · missing id → `404` · empty list → `200 []` (never 404).
