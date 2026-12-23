@@ -1,0 +1,284 @@
+[
+ {
+  "playlist": "http",
+  "code": "C01",
+  "title": "HTTP Requests, Headers & Responses \u2014 Build with AI: Concepts (C01)",
+  "branch": "http/c01-http-requests-headers-responses"
+ },
+ {
+  "playlist": "http",
+  "code": "C02",
+  "title": "HTTP Verbs: All Nine, Honestly \u2014 Build with AI: Concepts (C02)",
+  "branch": "http/c02-http-verbs-all-nine-honestly"
+ },
+ {
+  "playlist": "http",
+  "code": "C03",
+  "title": "HTTP Status Codes & Happy-Path Scenarios \u2014 Build with AI: Concepts (C03)",
+  "branch": "http/c03-http-status-codes-happy-path-scenarios"
+ },
+ {
+  "playlist": "http",
+  "code": "C04",
+  "title": "Handling Every HTTP Failure \u2014 Build with AI: Concepts (C04)",
+  "branch": "http/c04-handling-every-http-failure"
+ },
+ {
+  "playlist": "http",
+  "code": "C05",
+  "title": "HTTPS: How It Works & Setting It Up in Angular \u2014 Build with AI: Concepts (C05)",
+  "branch": "http/c05-https-how-it-works-setting-it-up-in-angular"
+ },
+ {
+  "playlist": "rest",
+  "code": "C06",
+  "title": "REST Resources & URLs \u2014 Build with AI: Concepts (C06)",
+  "branch": "rest/c06-rest-resources-urls"
+ },
+ {
+  "playlist": "rest",
+  "code": "C07",
+  "title": "REST Querying: Filter, Sort, Page, Search \u2014 Build with AI: Concepts (C07)",
+  "branch": "rest/c07-rest-querying-filter-sort-page-search"
+ },
+ {
+  "playlist": "rest",
+  "code": "C08",
+  "title": "REST Relationships, Actions, Stateless & Versioning \u2014 Build with AI: Concepts (C08)",
+  "branch": "rest/c08-rest-relationships-actions-stateless-versioning"
+ },
+ {
+  "playlist": "rest",
+  "code": "C09",
+  "title": "REST in Practice: Angular + .NET End to End \u2014 Build with AI: Concepts (C09)",
+  "branch": "rest/c09-rest-in-practice-angular-net-end-to-end"
+ },
+ {
+  "playlist": "cors",
+  "code": "CORS1",
+  "title": "CORS & the Browser\u2019s Rules: Origin, Headers & Preflight \u2014 Build with AI: Concepts",
+  "branch": "cors/cors1-cors-the-browser-s-rules-origin-headers-prefligh"
+ },
+ {
+  "playlist": "cors",
+  "code": "CORS2",
+  "title": "Fix CORS with AI: Exact Origins in .NET + Angular \u2014 Build with AI: Concepts",
+  "branch": "cors/cors2-fix-cors-with-ai-exact-origins-in-net-angular"
+ },
+ {
+  "playlist": "orm-efcore",
+  "code": "C10",
+  "title": "ORM & EF Core Basics: Objects to Tables \u2014 Build with AI: Concepts (C10)",
+  "branch": "orm-efcore/c10-orm-ef-core-basics-objects-to-tables"
+ },
+ {
+  "playlist": "orm-efcore",
+  "code": "C11",
+  "title": "EF Core Relationships: One-to-Many, Many-to-Many, One-to-One \u2014 Build with AI: Concepts (C11)",
+  "branch": "orm-efcore/c11-ef-core-relationships-one-to-many-many-to-many-o"
+ },
+ {
+  "playlist": "orm-efcore",
+  "code": "C12",
+  "title": "EF Core Simple Queries: LINQ, Tracking & the SQL It Generates \u2014 Build with AI: Concepts (C12)",
+  "branch": "orm-efcore/c12-ef-core-simple-queries-linq-tracking-the-sql-it"
+ },
+ {
+  "playlist": "orm-efcore",
+  "code": "C13",
+  "title": "EF Core Complex Queries: Include, Projection, GroupBy, Paging \u2014 Build with AI: Concepts (C13)",
+  "branch": "orm-efcore/c13-ef-core-complex-queries-include-projection-group"
+ },
+ {
+  "playlist": "repository",
+  "code": "Repository1",
+  "title": "The Repository Pattern Explained: IBookRepository + EF Core \u2014 Build with AI: Concepts (Repository 1)",
+  "branch": "repository/repository1-the-repository-pattern-explained-ibookrep"
+ },
+ {
+  "playlist": "repository",
+  "code": "Repository2",
+  "title": "Repository Pattern 2: Build It with AI in 5 Small Prompts \u2014 Build with AI: Concepts",
+  "branch": "repository/repository2-repository-pattern-2-build-it-with-ai-in"
+ },
+ {
+  "playlist": "solid-di",
+  "code": "SOLID1",
+  "title": "SOLID Explained: Single Responsibility + Open/Closed in C# \u2014 Build with AI: Concepts (SOLID 1)",
+  "branch": "solid-di/solid1-solid-explained-single-responsibility-open-close"
+ },
+ {
+  "playlist": "solid-di",
+  "code": "SOLID2",
+  "title": "SOLID L + I + D Explained: Liskov, Interface Segregation, Dependency Inversion \u2014 Build with AI: Concepts (SOLID 2)",
+  "branch": "solid-di/solid2-solid-l-i-d-explained-liskov-interface-segregati"
+ },
+ {
+  "playlist": "solid-di",
+  "code": "SOLID3",
+  "title": "Dependency Injection in Practice: Lifetimes + the Captive Dependency Trap \u2014 Build with AI: Concepts (SOLID 3)",
+  "branch": "solid-di/solid3-dependency-injection-in-practice-lifetimes-the-c"
+ },
+ {
+  "playlist": "dtos",
+  "code": "DTO1",
+  "title": "DTOs: The Entity Never Leaves the API \u2014 Build with AI: Concepts",
+  "branch": "dtos/dto1-dtos-the-entity-never-leaves-the-api"
+ },
+ {
+  "playlist": "dtos",
+  "code": "DTO2",
+  "title": "Mapping DTOs with AI: Manual, Library, Projection \u2014 Build with AI: Concepts",
+  "branch": "dtos/dto2-mapping-dtos-with-ai-manual-library-projection"
+ },
+ {
+  "playlist": "controllers",
+  "code": "Controllers1",
+  "title": "Controllers in ASP.NET Core: Anatomy, Routing & Model Binding \u2014 Build with AI: Concepts (CTRL1)",
+  "branch": "controllers/controllers1-controllers-in-asp-net-core-anatomy-rou"
+ },
+ {
+  "playlist": "controllers",
+  "code": "Controllers2",
+  "title": "Thin Controllers & Correct Status Codes in .NET \u2014 Build with AI: Concepts",
+  "branch": "controllers/controllers2-thin-controllers-correct-status-codes-i"
+ },
+ {
+  "playlist": "controllers",
+  "code": "Controllers3",
+  "title": "Build & Test a Controller with AI \u2014 One Endpoint at a Time (Controllers Part 3)",
+  "branch": "controllers/controllers3-build-test-a-controller-with-ai"
+ },
+ {
+  "playlist": "securing-apis",
+  "code": "Security1",
+  "title": "OAuth 2.0 & OIDC with PKCE \u2014 Never Collect Passwords (Concepts: Security1)",
+  "branch": "securing-apis/security1-oauth-2-0-oidc-with-pkce"
+ },
+ {
+  "playlist": "securing-apis",
+  "code": "Security2",
+  "title": "JWT Dissection: Claims, Decode vs Verify \u2014 Build with AI: Concepts (Security 2)",
+  "branch": "securing-apis/security2-jwt-dissection-claims-decode-vs-verify"
+ },
+ {
+  "playlist": "securing-apis",
+  "code": "Security3",
+  "title": "Secure Your API with Entra ID: [Authorize], Scopes & Policies (401 vs 403)",
+  "branch": "securing-apis/security3-secure-your-api-with-entra-id-authorize"
+ },
+ {
+  "playlist": "securing-apis",
+  "code": "Security4",
+  "title": "Angular Sign-In with MSAL: MsalGuard, MsalInterceptor & Token Expiry \u2014 Build with AI: Concepts (Security 4)",
+  "branch": "securing-apis/security4-angular-sign-in-with-msal-msalguard-msal"
+ },
+ {
+  "playlist": "angular",
+  "code": "Angular1",
+  "title": "Angular Components & Templates: Inputs Down, Outputs Up \u2014 Build with AI: Concepts (Angular 1)",
+  "branch": "angular/angular1-angular-components-templates-inputs-down-output"
+ },
+ {
+  "playlist": "angular",
+  "code": "Angular2",
+  "title": "Angular Signals & httpResource: Loading, Error, Empty, List \u2014 Build with AI: Concepts (Angular 2)",
+  "branch": "angular/angular2-angular-signals-httpresource-loading-error-empt"
+ },
+ {
+  "playlist": "angular",
+  "code": "Angular3",
+  "title": "Angular Routing, Lazy Loading & Guards \u2014 Build with AI: Concepts (Angular 3)",
+  "branch": "angular/angular3-angular-routing-lazy-loading-guards"
+ },
+ {
+  "playlist": "angular",
+  "code": "Angular4",
+  "title": "Angular Services, Dependency Injection & HTTP Interceptors \u2014 Build with AI: Concepts (Angular 4)",
+  "branch": "angular/angular4-angular-services-dependency-injection-http-inte"
+ },
+ {
+  "playlist": "angular",
+  "code": "Angular5",
+  "title": "Angular Signal Forms & Validation: Touched Errors and Server 400s \u2014 Build with AI: Concepts (Angular 5)",
+  "branch": "angular/angular5-angular-signal-forms-validation-touched-errors"
+ },
+ {
+  "playlist": "angular",
+  "code": "Angular6",
+  "title": "Angular Architecture & Testing: Feature Folders, Smart/Presentational, Fakes \u2014 Build with AI: Concepts (Angular 6)",
+  "branch": "angular/angular6-angular-architecture-testing-feature-folders-sm"
+ },
+ {
+  "playlist": "rxjs",
+  "code": "RxJS1",
+  "title": "Observables & Subjects | Build with AI: Concepts",
+  "branch": "rxjs/rxjs1-observables-subjects-build-with-ai-concepts"
+ },
+ {
+  "playlist": "rxjs",
+  "code": "RxJS2",
+  "title": "Operators & the Search Pattern | Build with AI: Concepts",
+  "branch": "rxjs/rxjs2-operators-the-search-pattern-build-with-ai-conce"
+ },
+ {
+  "playlist": "rxjs",
+  "code": "RxJS3",
+  "title": "Signals, Errors & Cleanup | Build with AI: Concepts",
+  "branch": "rxjs/rxjs3-signals-errors-cleanup-build-with-ai-concepts"
+ },
+ {
+  "playlist": "cicd",
+  "code": "CICD1",
+  "title": "CI with GitHub Actions \u2014 Build with AI: Concepts",
+  "branch": "cicd/cicd1-ci-with-github-actions"
+ },
+ {
+  "playlist": "cicd",
+  "code": "CICD2",
+  "title": "CD to Azure with OIDC \u2014 Build with AI: Concepts",
+  "branch": "cicd/cicd2-cd-to-azure-with-oidc"
+ },
+ {
+  "playlist": "cicd",
+  "code": "CICD3",
+  "title": "Environments, Secrets & Rollback \u2014 Build with AI: Concepts",
+  "branch": "cicd/cicd3-environments-secrets-rollback"
+ },
+ {
+  "playlist": "dotnet",
+  "code": "DotNet1",
+  "title": "C# Essentials: Async Without Deadlocks \u2014 Never Use .Result (Concepts: DotNet1)",
+  "branch": "dotnet/dotnet1-c-essentials-async-without-deadlocks"
+ },
+ {
+  "playlist": "dotnet",
+  "code": "DotNet2",
+  "title": "Program.cs Explained \u2014 Builder, Middleware Order & Configuration (Concepts: DotNet2)",
+  "branch": "dotnet/dotnet2-program-cs-explained"
+ },
+ {
+  "playlist": "dotnet",
+  "code": "DotNet3",
+  "title": "Dependency Injection Deep Dive in .NET: Transient, Scoped, Singleton \u2014 Build with AI: Concepts (.NET 3)",
+  "branch": "dotnet/dotnet3-dependency-injection-deep-dive-in-net-transient"
+ },
+ {
+  "playlist": "dotnet",
+  "code": "DotNet4",
+  "title": "Error Handling & Logging in .NET \u2014 ProblemDetails, ILogger, Correlation IDs (Concepts: DotNet4)",
+  "branch": "dotnet/dotnet4-error-handling-logging-in-net"
+ },
+ {
+  "playlist": "dotnet",
+  "code": "DotNet5",
+  "title": "Validation & the Options Pattern \u2014 400 Before Your Action Runs (Concepts: DotNet5)",
+  "branch": "dotnet/dotnet5-validation-the-options-pattern"
+ },
+ {
+  "playlist": "dotnet",
+  "code": "DotNet6",
+  "title": "Testing & Architecture in .NET: xUnit, WebApplicationFactory, Clean Layers (Concepts: .NET 6)",
+  "branch": "dotnet/dotnet6-testing-architecture-in-net-xunit-webapplication"
+ }
+]
