@@ -1,59 +1,127 @@
-# Build with AI — Concepts Practice Repository
+# EF Core Simple Queries: LINQ, Tracking & the SQL It Generates — Build with AI: Concepts (C12)
 
-Practice code for the **Concepts** playlists (ZERO TO AI BUILDER). Standalone generic **library API** example (`/api/books`, Angular + .NET) — no other course required.
+Playlist: **orm-efcore** · Branch: `orm-efcore/c12-ef-core-simple-queries-linq-tracking-the-sql-it`
 
-## How to practice
-1. Watch the video. 2. `git checkout <branch>` from the table. 3. Read that branch's README: prompts + worked examples. 4. Try the prompt with your AI tool first, compare with `practice/`, run the verify checklist.
+Watch the video, try the prompts below with your AI tool, compare with `practice/`, then verify.
 
-Stack: Angular 22.3 / .NET 11 / EF Core 11. Placeholders only — never commit secrets. DTO = Data Transfer Object: carries only what needs to be sent/received.
+## Copy-paste AI prompts (full) with worked examples
 
-## Playlists & branches (47)
-| Playlist | Video | Branch |
-|---|---|---|
-| http | HTTP Requests, Headers & Responses — Build with AI: Concepts (C01) | [`http/c01-http-requests-headers-responses`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c01-http-requests-headers-responses) |
-| http | HTTP Verbs: All Nine, Honestly — Build with AI: Concepts (C02) | [`http/c02-http-verbs-all-nine-honestly`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c02-http-verbs-all-nine-honestly) |
-| http | HTTP Status Codes & Happy-Path Scenarios — Build with AI: Concepts (C03) | [`http/c03-http-status-codes-happy-path-scenarios`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c03-http-status-codes-happy-path-scenarios) |
-| http | Handling Every HTTP Failure — Build with AI: Concepts (C04) | [`http/c04-handling-every-http-failure`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c04-handling-every-http-failure) |
-| http | HTTPS: How It Works & Setting It Up in Angular — Build with AI: Concepts (C05) | [`http/c05-https-how-it-works-setting-it-up-in-angular`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/http/c05-https-how-it-works-setting-it-up-in-angular) |
-| rest | REST Resources & URLs — Build with AI: Concepts (C06) | [`rest/c06-rest-resources-urls`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rest/c06-rest-resources-urls) |
-| rest | REST Querying: Filter, Sort, Page, Search — Build with AI: Concepts (C07) | [`rest/c07-rest-querying-filter-sort-page-search`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rest/c07-rest-querying-filter-sort-page-search) |
-| rest | REST Relationships, Actions, Stateless & Versioning — Build with AI: Concepts (C08) | [`rest/c08-rest-relationships-actions-stateless-versioning`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rest/c08-rest-relationships-actions-stateless-versioning) |
-| rest | REST in Practice: Angular + .NET End to End — Build with AI: Concepts (C09) | [`rest/c09-rest-in-practice-angular-net-end-to-end`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rest/c09-rest-in-practice-angular-net-end-to-end) |
-| cors | CORS & the Browser’s Rules: Origin, Headers & Preflight — Build with AI: Concepts | [`cors/cors1-cors-the-browser-s-rules-origin-headers-prefligh`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cors/cors1-cors-the-browser-s-rules-origin-headers-prefligh) |
-| cors | Fix CORS with AI: Exact Origins in .NET + Angular — Build with AI: Concepts | [`cors/cors2-fix-cors-with-ai-exact-origins-in-net-angular`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cors/cors2-fix-cors-with-ai-exact-origins-in-net-angular) |
-| orm-efcore | ORM & EF Core Basics: Objects to Tables — Build with AI: Concepts (C10) | [`orm-efcore/c10-orm-ef-core-basics-objects-to-tables`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/orm-efcore/c10-orm-ef-core-basics-objects-to-tables) |
-| orm-efcore | EF Core Relationships: One-to-Many, Many-to-Many, One-to-One — Build with AI: Concepts (C11) | [`orm-efcore/c11-ef-core-relationships-one-to-many-many-to-many-o`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/orm-efcore/c11-ef-core-relationships-one-to-many-many-to-many-o) |
-| orm-efcore | EF Core Simple Queries: LINQ, Tracking & the SQL It Generates — Build with AI: Concepts (C12) | [`orm-efcore/c12-ef-core-simple-queries-linq-tracking-the-sql-it`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/orm-efcore/c12-ef-core-simple-queries-linq-tracking-the-sql-it) |
-| orm-efcore | EF Core Complex Queries: Include, Projection, GroupBy, Paging — Build with AI: Concepts (C13) | [`orm-efcore/c13-ef-core-complex-queries-include-projection-group`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/orm-efcore/c13-ef-core-complex-queries-include-projection-group) |
-| repository | The Repository Pattern Explained: IBookRepository + EF Core — Build with AI: Concepts (Repository 1) | [`repository/repository1-the-repository-pattern-explained-ibookrep`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/repository/repository1-the-repository-pattern-explained-ibookrep) |
-| repository | Repository Pattern 2: Build It with AI in 5 Small Prompts — Build with AI: Concepts | [`repository/repository2-repository-pattern-2-build-it-with-ai-in`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/repository/repository2-repository-pattern-2-build-it-with-ai-in) |
-| solid-di | SOLID Explained: Single Responsibility + Open/Closed in C# — Build with AI: Concepts (SOLID 1) | [`solid-di/solid1-solid-explained-single-responsibility-open-close`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/solid-di/solid1-solid-explained-single-responsibility-open-close) |
-| solid-di | SOLID L + I + D Explained: Liskov, Interface Segregation, Dependency Inversion — Build with AI: Concepts (SOLID 2) | [`solid-di/solid2-solid-l-i-d-explained-liskov-interface-segregati`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/solid-di/solid2-solid-l-i-d-explained-liskov-interface-segregati) |
-| solid-di | Dependency Injection in Practice: Lifetimes + the Captive Dependency Trap — Build with AI: Concepts (SOLID 3) | [`solid-di/solid3-dependency-injection-in-practice-lifetimes-the-c`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/solid-di/solid3-dependency-injection-in-practice-lifetimes-the-c) |
-| dtos | DTOs: The Entity Never Leaves the API — Build with AI: Concepts | [`dtos/dto1-dtos-the-entity-never-leaves-the-api`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dtos/dto1-dtos-the-entity-never-leaves-the-api) |
-| dtos | Mapping DTOs with AI: Manual, Library, Projection — Build with AI: Concepts | [`dtos/dto2-mapping-dtos-with-ai-manual-library-projection`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dtos/dto2-mapping-dtos-with-ai-manual-library-projection) |
-| controllers | Controllers in ASP.NET Core: Anatomy, Routing & Model Binding — Build with AI: Concepts (CTRL1) | [`controllers/controllers1-controllers-in-asp-net-core-anatomy-rou`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/controllers/controllers1-controllers-in-asp-net-core-anatomy-rou) |
-| controllers | Thin Controllers & Correct Status Codes in .NET — Build with AI: Concepts | [`controllers/controllers2-thin-controllers-correct-status-codes-i`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/controllers/controllers2-thin-controllers-correct-status-codes-i) |
-| controllers | Build & Test a Controller with AI — One Endpoint at a Time (Controllers Part 3) | [`controllers/controllers3-build-test-a-controller-with-ai`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/controllers/controllers3-build-test-a-controller-with-ai) |
-| securing-apis | OAuth 2.0 & OIDC with PKCE — Never Collect Passwords (Concepts: Security1) | [`securing-apis/security1-oauth-2-0-oidc-with-pkce`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/securing-apis/security1-oauth-2-0-oidc-with-pkce) |
-| securing-apis | JWT Dissection: Claims, Decode vs Verify — Build with AI: Concepts (Security 2) | [`securing-apis/security2-jwt-dissection-claims-decode-vs-verify`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/securing-apis/security2-jwt-dissection-claims-decode-vs-verify) |
-| securing-apis | Secure Your API with Entra ID: [Authorize], Scopes & Policies (401 vs 403) | [`securing-apis/security3-secure-your-api-with-entra-id-authorize`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/securing-apis/security3-secure-your-api-with-entra-id-authorize) |
-| securing-apis | Angular Sign-In with MSAL: MsalGuard, MsalInterceptor & Token Expiry — Build with AI: Concepts (Security 4) | [`securing-apis/security4-angular-sign-in-with-msal-msalguard-msal`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/securing-apis/security4-angular-sign-in-with-msal-msalguard-msal) |
-| angular | Angular Components & Templates: Inputs Down, Outputs Up — Build with AI: Concepts (Angular 1) | [`angular/angular1-angular-components-templates-inputs-down-output`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular1-angular-components-templates-inputs-down-output) |
-| angular | Angular Signals & httpResource: Loading, Error, Empty, List — Build with AI: Concepts (Angular 2) | [`angular/angular2-angular-signals-httpresource-loading-error-empt`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular2-angular-signals-httpresource-loading-error-empt) |
-| angular | Angular Routing, Lazy Loading & Guards — Build with AI: Concepts (Angular 3) | [`angular/angular3-angular-routing-lazy-loading-guards`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular3-angular-routing-lazy-loading-guards) |
-| angular | Angular Services, Dependency Injection & HTTP Interceptors — Build with AI: Concepts (Angular 4) | [`angular/angular4-angular-services-dependency-injection-http-inte`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular4-angular-services-dependency-injection-http-inte) |
-| angular | Angular Signal Forms & Validation: Touched Errors and Server 400s — Build with AI: Concepts (Angular 5) | [`angular/angular5-angular-signal-forms-validation-touched-errors`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular5-angular-signal-forms-validation-touched-errors) |
-| angular | Angular Architecture & Testing: Feature Folders, Smart/Presentational, Fakes — Build with AI: Concepts (Angular 6) | [`angular/angular6-angular-architecture-testing-feature-folders-sm`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/angular/angular6-angular-architecture-testing-feature-folders-sm) |
-| rxjs | Observables & Subjects | Build with AI: Concepts | [`rxjs/rxjs1-observables-subjects-build-with-ai-concepts`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rxjs/rxjs1-observables-subjects-build-with-ai-concepts) |
-| rxjs | Operators & the Search Pattern | Build with AI: Concepts | [`rxjs/rxjs2-operators-the-search-pattern-build-with-ai-conce`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rxjs/rxjs2-operators-the-search-pattern-build-with-ai-conce) |
-| rxjs | Signals, Errors & Cleanup | Build with AI: Concepts | [`rxjs/rxjs3-signals-errors-cleanup-build-with-ai-concepts`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/rxjs/rxjs3-signals-errors-cleanup-build-with-ai-concepts) |
-| cicd | CI with GitHub Actions — Build with AI: Concepts | [`cicd/cicd1-ci-with-github-actions`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cicd/cicd1-ci-with-github-actions) |
-| cicd | CD to Azure with OIDC — Build with AI: Concepts | [`cicd/cicd2-cd-to-azure-with-oidc`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cicd/cicd2-cd-to-azure-with-oidc) |
-| cicd | Environments, Secrets & Rollback — Build with AI: Concepts | [`cicd/cicd3-environments-secrets-rollback`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/cicd/cicd3-environments-secrets-rollback) |
-| dotnet | C# Essentials: Async Without Deadlocks — Never Use .Result (Concepts: DotNet1) | [`dotnet/dotnet1-c-essentials-async-without-deadlocks`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet1-c-essentials-async-without-deadlocks) |
-| dotnet | Program.cs Explained — Builder, Middleware Order & Configuration (Concepts: DotNet2) | [`dotnet/dotnet2-program-cs-explained`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet2-program-cs-explained) |
-| dotnet | Dependency Injection Deep Dive in .NET: Transient, Scoped, Singleton — Build with AI: Concepts (.NET 3) | [`dotnet/dotnet3-dependency-injection-deep-dive-in-net-transient`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet3-dependency-injection-deep-dive-in-net-transient) |
-| dotnet | Error Handling & Logging in .NET — ProblemDetails, ILogger, Correlation IDs (Concepts: DotNet4) | [`dotnet/dotnet4-error-handling-logging-in-net`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet4-error-handling-logging-in-net) |
-| dotnet | Validation & the Options Pattern — 400 Before Your Action Runs (Concepts: DotNet5) | [`dotnet/dotnet5-validation-the-options-pattern`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet5-validation-the-options-pattern) |
-| dotnet | Testing & Architecture in .NET: xUnit, WebApplicationFactory, Clean Layers (Concepts: .NET 6) | [`dotnet/dotnet6-testing-architecture-in-net-xunit-webapplication`](https://github.com/truelifehorizon/build-with-ai-concepts/tree/dotnet/dotnet6-testing-architecture-in-net-xunit-webapplication) |
+### C12-P1 · On-screen prompt (exact) + worked example
+```text
+Write an EF Core query for available books by author 7, ordered by title.
+Use AsNoTracking and ToListAsync. Show the C# and the SQL you expect,
+and explain each line in plain language.
+```
+Expected generated query:
+```csharp
+var books = await db.Books
+    .AsNoTracking()
+    .Where(b => b.IsAvailable && b.AuthorId == 7)
+    .OrderBy(b => b.Title)
+    .ToListAsync();
+```
+Expected SQL (simplified): `SELECT Id, Title, AuthorId, IsAvailable FROM Books WHERE IsAvailable = 1 AND AuthorId = 7 ORDER BY Title`
+Verify: WHERE has both filters, ORDER BY Title is in SQL, no matches returns an empty list (200 []), not 404.
+
+### C12-P2 · One book or 404 (FirstOrDefaultAsync / FindAsync)
+```text
+Context: .NET, LibraryDbContext db with DbSet<Book> Books; Book has Id, Title,
+AuthorId, IsAvailable. BookDto(int Id, string Title, bool IsAvailable).
+Task: GET one book by id. Use FirstOrDefaultAsync, check for null and return
+NotFound() (404), otherwise map to BookDto and return Ok(dto) (200).
+Then show the FindAsync(id) version and explain when each is correct
+(primary key + tracked cache vs any condition). Show the SQL you expect for
+both, including the no-SQL case when FindAsync hits the tracker.
+Acceptance: unknown id -> 404; known id -> 200 with the DTO; no entity leaked.
+```
+Worked example: `FirstOrDefaultAsync(b => b.Id == id)` -> `SELECT TOP(1) ... FROM Books WHERE Id = @__id_0`; null -> 404.
+
+### C12-P3 · Ask, don't load (AnyAsync / CountAsync)
+```text
+Context: LibraryDbContext db; Loan has Id, BookId, BorrowedOn, ReturnedOn
+(null while still out); Book has IsAvailable.
+Task: (1) bool stillOut = whether a loan for bookId has ReturnedOn == null,
+using AnyAsync. (2) int available = count of available books, using
+CountAsync. Do not load lists. Show the expected SQL (EXISTS and COUNT(*))
+and explain why ToListAsync().Count would be wrong at scale.
+```
+
+### C12-P4 · Add / update / remove with SaveChangesAsync
+```text
+Context: LibraryDbContext db; BookInputDto(string Title, int AuthorId).
+Tasks, each async with await: create a Book from the input (IsAvailable =
+true), Add it, SaveChangesAsync, and show book.Id is set afterwards;
+update a title by loading with FindAsync, null-check -> NotFound(), setting
+Title, SaveChangesAsync (no Update call — explain why); remove by loading,
+null-check, Remove, SaveChangesAsync. Show the INSERT / UPDATE / DELETE SQL
+you expect for each and what state the entity is in before and after save.
+```
+
+### C12-P5 · Entity states walkthrough (deep tracking)
+```text
+Explain first, no code yet: the five EF Core entity states — Added,
+Unchanged, Modified, Deleted, Detached — for a Book in LibraryDbContext.
+Then write a small async demo that prints db.Entry(book).State after each
+step: new Book, Add, SaveChangesAsync, edit Title, SaveChangesAsync,
+Remove, SaveChangesAsync. Predict each state before running, including
+Remove on an Added (never-saved) book. Explain any surprise in plain language.
+```
+Expected sequence: Detached -> Added -> (save) Unchanged -> Modified -> (save) Unchanged -> Deleted -> (save) Detached.
+
+### C12-P6 · Identity map + change tracker inspection
+```text
+Context: LibraryDbContext db, Book 42 exists.
+Task: load it with FirstOrDefaultAsync(b => b.Id == 42), null-check, then
+FindAsync(42). Prove with ReferenceEquals that both are the same instance
+and explain the identity map (one tracked instance per key per DbContext,
+no second SQL query). Then print every entry from
+db.ChangeTracker.Entries<Book>() with Id and State. Finally explain what
+changes with a second DbContext instance and with AsNoTracking.
+```
+
+### C12-P7 · Unit of work: borrow a book atomically
+```text
+Context: LibraryDbContext db; tracked Book book; Loan has BookId, BorrowedOn,
+ReturnedOn. Task: borrow the book — set book.IsAvailable = false and Add a
+new Loan { BookId = book.Id, BorrowedOn = DateTime.UtcNow } — then ONE
+SaveChangesAsync. Explain: one transaction, UPDATE + INSERT together,
+rollback on any failure, the int return value (state entries written), and
+why saving after each line would break atomicity. Show the expected SQL.
+```
+Worked example: `int written = await db.SaveChangesAsync(); // written == 2`
+
+### C12-P8 · Attach vs Update audit (whole-entity-modified pitfall)
+```text
+Review this detached-entity update for a Book (Id, Title, AuthorId,
+IsAvailable, RowVersion): db.Books.Update(book); await db.SaveChangesAsync();
+Explain which columns the UPDATE sets and how stale values can overwrite
+newer data. Rewrite it two safer ways: (1) load tracked with FindAsync,
+null-check, set only Title, save; (2) Attach(book) then set only Title,
+save — and state which properties are marked Modified in each version.
+Also warn me about: attaching a second instance with an already-tracked key
+(InvalidOperationException) and attaching a row that does not exist
+(0 rows updated -> save fails).
+```
+
+### C12-P9 · Concurrency token + 409 handling
+```text
+Context: .NET + EF Core + SQL Server, LibraryDbContext, Book entity.
+Task: add a RowVersion byte[] concurrency token configured with
+IsRowVersion() in OnModelCreating, show the migration-relevant model change,
+and wrap SaveChangesAsync in try/catch (DbUpdateConcurrencyException)
+returning Conflict(...) (409) with a reload-and-retry message. Explain the
+UPDATE ... WHERE Id = @id AND RowVersion = @original shape, why the second
+of two concurrent saves matches 0 rows, and why blind retry/overwrite is
+wrong. Acceptance: simulate two contexts editing Book 42; first save wins,
+second gets 409, no data silently lost.
+```
+
+### C12-P10 · Deferred execution + SQL logging check
+```text
+Context: LibraryDbContext db; string? search may be null.
+Task: build var query = db.Books.Where(b => b.IsAvailable); add a
+Title.Contains(search) Where only when search is not null; execute once with
+OrderBy(b => b.Title).ToListAsync(). Explain deferred execution: where
+
+## Worked example
+`GET /api/books/1` → `200` + BookDto JSON · missing id → `404` · empty list → `200 []` (never 404).
