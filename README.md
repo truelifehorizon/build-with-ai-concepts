@@ -4,30 +4,15 @@ Playlist: **solid-di** · Branch: `solid-di/solid3-dependency-injection-in-pract
 
 Watch the video, try the prompts below with your AI tool, compare with `practice/`, then verify.
 
+Canonical contract: Book/BookDto(Id, Title, AuthorId); IBookRepository has five methods, each taking `CancellationToken ct = default`; Update/Delete return `Task<bool>` (false = missing); no `SaveChangesAsync` on the interface — the repository owns saving internally. Controller and scope-factory code pass the CancellationToken through.
+
+Error timing: a missing registration throws on the first request that activates the controller (not automatically at startup; ValidateOnBuild can surface it at container build). A captive dependency is caught by scope validation (on by default in Development) when the singleton is first resolved; without validation it may only fail later.
+
 ## Copy-paste AI prompts for your own project
 
-### SOLID3-P1 · Wire .NET dependency injection (build)
+### SOLID3-P1 · Wire .NET dependency injection (on-screen prompt, verbatim)
 ```text
-Context: ASP.NET Core library API. BooksController currently news up
-EfBookRepository and LibraryDbContext with a hard-coded connection
-string. IBookRepository.GetByIdAsync(int) returns Task<Book?>; Book
-has Id, Title, AuthorId; BookDto(int Id, string Title, int AuthorId).
-Task: explain first what belongs in Program.cs (the composition
-root) versus the controller, and which lifetime the repository and
-LibraryDbContext should get and why. Wait for my approval, then wire
-constructor injection: AddDbContext reading the "Library" connection
-string from configuration, AddScoped<IBookRepository,
-EfBookRepository>(), and BooksController(IBookRepository books).
-Constraints: no new for dependencies in the controller; null book
-returns 404; found book is mapped to BookDto and returns 200.
-Acceptance checks: GET /api/books/7 returns 200 + BookDto JSON for
-an existing book and 404 for a missing id; a fake IBookRepository
-can be passed to the controller constructor in a test with no
-database; no connection string remains in controller code.
-Worked example from the video:
-builder.Services.AddDbContext<LibraryDbContext>(o =>
-    o.UseSqlServer(builder.Configuration.GetConnectionString("Library")));
-builder.Services.AddScoped<IBookRepository, EfBookRepository>();
+Wire dependency injection for a library API in .NET. In Program.cs, register LibraryDbContext with AddDbContext reading the Library connection string from configuration, and register IBookRepository with EfBookRepository as scoped. Inject IBookRepository into BooksController by constructor; GetById(int id, CancellationToken ct) must pass ct to GetByIdAsync, return 404 when the book is null, and map a found Book to BookDto and return 200. Explain why the repository and LibraryDbContext are scoped, what captive dependency a singleton BookReportService would create, and how to verify a found book returns 200 and a missing book returns 404.
 ```
 
 ### SOLID3-P2 · Lifetime audit (review)
@@ -43,7 +28,7 @@ me a table: service, current lifetime, recommended lifetime, reason.
 Acceptance checks: every recommendation names the state/threading
 fact that forces it; LibraryDbContext and anything wrapping it end
 up scoped, or you explain exactly why not.
-Worked example: IBookRepository -> EfBookRepository is scoped
+Worked example: IBookRepository to EfBookRepository is scoped
 because it wraps the scoped, non-thread-safe LibraryDbContext;
 a stateless configuration reader can be singleton.
 ```
@@ -53,44 +38,47 @@ a stateless configuration reader can be singleton.
 Here are my registrations and the constructors that consume them:
 [PASTE Program.cs REGISTRATIONS + CONSTRUCTORS]
 Hunt for captive dependencies: any longer-lived service capturing a
-shorter-lived one (singleton capturing scoped or transient, scoped
-capturing transient that wraps scoped state). Explain first what
-breaks in each case — stale tracked data, thread-safety failures,
-disposed-object errors — and whether scope validation would catch
-it. Then propose the smallest fix per finding: change the
-consumer's lifetime, or inject IServiceScopeFactory and create a
-scope per operation for genuine background work. Wait for approval
-before changing code.
+shorter-lived one (singleton capturing scoped, or scoped capturing
+transient that wraps scoped state). Explain first what breaks in
+each case — stale tracked data, thread-safety failures,
+disposed-object errors — and when it surfaces: scope validation is
+on by default in Development and throws "Cannot consume scoped
+service ... from singleton ..." when the singleton is first
+resolved; without validation it may only fail later. Do not claim
+it always fails at startup. Then propose the smallest fix per
+finding: change the consumer's lifetime, or inject
+IServiceScopeFactory and create a scope per operation, passing the
+CancellationToken through. Wait for approval before changing code.
 Acceptance checks: no singleton constructor (directly or through
-its dependency graph) reaches a scoped service; the app starts in
-Development with scope validation on; each fix is verified by a
-request that returns fresh data.
-Worked example from the video: AddSingleton<BookReportService>()
-injecting scoped IBookRepository is captive; fix with
-AddScoped<BookReportService>(), or IServiceScopeFactory +
-CreateScope() + GetRequiredService<IBookRepository>() per call.
+its dependency graph) reaches a scoped service; each fix is
+verified by a request that returns fresh data.
+Worked example from the video: AddSingleton for BookReportService
+injecting scoped IBookRepository is captive; fix with AddScoped,
+or IServiceScopeFactory + CreateScope +
+GetRequiredService for IBookRepository per call.
 ```
 
 ### SOLID3-P4 · Angular service dependency injection (build)
 ```text
 Context: Angular standalone app talking to a library API at
-/api/books. BookDto is { id: number; title: string; authorId: number }.
+/api/books. BookDto is id/title/authorId (number/string/number).
 Task: explain first where BookService should be provided
 (providedIn: 'root' versus component providers) and what lifetime
 each choice gives, then create BookService with
 @Injectable({ providedIn: 'root' }) injecting HttpClient, a
-getBooks() returning Observable<BookDto[]>, and a standalone
+getBooks() returning Observable of BookDto arrays, and a standalone
 BooksComponent that injects BookService with inject() and renders
-titles with the async pipe. Show the constructor-injection
-equivalent as a comment, and the provideHttpClient() registration
-in app.config.ts.
+titles with the async pipe. Show all imports, the
+constructor-injection equivalent as a comment, and the
+provideHttpClient() registration in app.config.ts.
 Constraints: no new BookService() anywhere; the component declares
 its need and lets Angular supply it.
-Acceptance checks: the list renders from GET /api/books; removing
-provideHttpClient() produces the expected missing-provider error,
-proving HttpClient itself is injected; adding
-providers: [BookService] to the component gives that component
-subtree its own instance, and you can explain when that is wanted.
+Acceptance checks: the list renders from GET /api/books and an
+empty list renders nothing (the API returns 200 with an empty
+list, never 404); removing provideHttpClient() produces the
+expected missing-provider error; adding providers: [BookService]
+to the component gives that component instance and its children
+their own instance, and you can explain when that is wanted.
 ```
 
 ### SOLID3-P5 · Review AI-generated DI code (review)
@@ -105,18 +93,15 @@ registered singleton without a stateless/thread-safe justification;
 (4) LibraryDbContext or a scoped repository injected into a
 singleton (captive dependency); (5) constructors with so many
 parameters the class probably breaks single responsibility.
-Then rank the fixes by risk and wait for my approval.
+Also check every controller/service method passes its
+CancellationToken to the repository call. Then rank the fixes by
+risk and wait for my approval.
 Acceptance checks: every finding points at a specific line; the
 verdict states which lifetimes you would change and the state or
 threading fact that forces each change; verified afterwards by
 running the app and hitting GET /api/books/7 (200 + BookDto) and a
 missing id (404), with an empty list returning 200 [], never 404.
-On-screen prompt from the video (full form):
-Wire dependency injection for a library API. Register
-IBookRepository with EfBookRepository in Program.cs, inject it into
-BooksController by constructor, and choose a lifetime for the
-repository and LibraryDbContext. Explain the captive dependency
-risk if a singleton captured them, and how you would verif
+```
 
 ## Worked example
-`GET /api/books/1` → `200` + BookDto JSON · missing id → `404` · empty list → `200 []` (never 404).
+`GET /api/books/7` gives `200` + BookDto JSON for a found book; a missing id gives `404`; an empty list gives `200 []` (never 404). Practice snippets in `practice/` are hand-reviewed, not compiled in CI yet.
