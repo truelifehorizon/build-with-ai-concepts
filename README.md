@@ -1,121 +1,107 @@
-# Secure Your API with Entra ID: [Authorize], Scopes & Policies (401 vs 403)
+# Secure Your API with Entra ID: [Authorize], Scopes and Policies — Concepts (Security 3)
 
 Playlist: **securing-apis** · Branch: `securing-apis/security3-secure-your-api-with-entra-id-authorize`
 
 Watch the video, try the prompts below with your AI tool, compare with `practice/`, then verify.
 
-## Five full AI prompts
+Standalone library API (`/api/books`). Two Entra app registrations you create yourself in your own tenant: the API exposes `api://library` with delegated scopes `books.read` and `books.write`; the Angular SPA (Single-Page Application) requests tokens for that audience. Placeholders only (`<TENANT_ID>`, `<API_CLIENT_ID>`, `<SPA_CLIENT_ID>` replaced locally); no client secret for either registration, no real IDs, secrets or tokens anywhere shared. Canonical contract: Book/BookDto carry Id, Title, AuthorId; separate CreateBookDto/UpdateBookDto (no Id); IBookRepository with CancellationToken everywhere, `Task<bool>` update/delete (false means missing), repository owns SaveChanges. GETs need the BooksRead policy, writes BooksWrite, fallback policy requires an authenticated user. 401 means sign in again once and retry once; 403 means access denied, never loop. Next: Security 4, Angular Sign-In with MSAL (Microsoft Authentication Library).
 
-Use them one at a time, in order. Review and test after each step. Placeholders only — if the AI invents a tenant ID, client ID, secret, or token, stop and replace it.
+## Copy-paste AI prompts for your own project
+## SEC3 — Secure the API with Entra ID
 
-### Prompt 1 — Registrations checklist guide
-
-```text
-Guide me step by step to create two Microsoft Entra ID app registrations
-in my own tenant for a library API. I will click everything myself;
-do not ask me for any real IDs, secrets, or tokens, and use only the
-placeholders <TENANT_ID>, <API_CLIENT_ID>, and <SPA_CLIENT_ID>.
-
-1) API registration: Expose an API, Application ID URI
-   api://<API_CLIENT_ID>, delegated scopes books.read and books.write.
-   Explain who can consent and what each scope allows.
-2) SPA registration: single-page application platform, redirect URI
-   http://localhost:4200 (example), delegated API permissions
-   books.read and books.write. No client secret — explain why a
-   browser app must not have one, and where PKCE fits.
-3) Explain why the registrations are separate: who requests the
-   token, and who is the token's audience?
-
-Acceptance: a checklist I can tick off, the exact values to copy into
-my local configuration (as placeholders), and a warning list of
-values I must never share or commit.
-```
-
-### Prompt 2 — Program.cs setup
+### SEC3-P1 · Registration checklist with receipts (setup)
 
 ```text
-Add Microsoft Entra ID token validation to my ASP.NET Core library API
-(/api/books) using the Microsoft.Identity.Web package. Use only the
-placeholders <TENANT_ID> and <API_CLIENT_ID>; invent no real values
-and add no client secret.
-
-Show: (1) the NuGet package to install, (2) the AzureAd section for
-appsettings.json with Instance https://login.microsoftonline.com/,
-TenantId, ClientId, and Audience api://<API_CLIENT_ID>, and
-(3) Program.cs with AddAuthentication using the JwtBearer scheme and
-AddMicrosoftIdentityWebApi reading the AzureAd section.
-
-Keep the middleware order exactly: UseHttpsRedirection,
-UseAuthentication, UseAuthorization, MapControllers — and explain in
-one line each what authentication and authorization do. Fail closed:
-an invalid, expired, or wrong-audience token must be rejected.
-
-Acceptance: the app starts, GET /api/books still works, and a POST
-with no token returns 401 once writes are protected (next prompts).
+Context: I am securing a library API at /api/books with Microsoft Entra ID.
+I will click everything myself in my own tenant. Use only the placeholders
+[TENANT_ID], [API_CLIENT_ID] and [SPA_CLIENT_ID]; never ask me for real IDs,
+secrets or tokens, and invent none.
+Task: give me a tick-off checklist with a verification receipt per step:
+1) API registration "library-api": Expose an API, Application ID URI
+   api://library, delegated scopes books.read and books.write. Explain
+   delegated versus application permission and who can consent.
+2) SPA registration "library-spa": single-page application platform,
+   redirect URI http://localhost:4200 for local development, API
+   permissions delegated api://library/books.read and
+   api://library/books.write, and when admin consent is required.
+3) Explain why the registrations are separate (who requests the token,
+   who is the audience) and why neither needs a client secret.
+Acceptance: each step ends with what I should see on screen, the exact
+placeholder values to copy into local configuration, and a warning list
+of values I must never share or commit.
 ```
 
-### Prompt 3 — Scope policies
+### SEC3-P2 · Program.cs token validation and policies (build)
 
 ```text
-Add two authorization policies to my ASP.NET Core API, replacing the
-plain AddAuthorization() call. Policy BooksRead must require the
-delegated scope books.read, and BooksWrite must require books.write,
-using RequireScope from Microsoft.Identity.Web. Use placeholders only;
-no real tenant or client IDs.
-
-Explain: where delegated scopes appear in the access token (the scp
-claim, space-separated), what happens when the scope is missing
-(fail closed, action never runs, 403 for a valid token), and why
-naming policies keeps scope strings in one place.
-
-Acceptance: show the complete AddAuthorization code, one example of
-applying each policy with [Authorize(Policy = "...")], and confirm
-that [Authorize] alone would NOT check any scope.
+Context: ASP.NET Core library API, route api/books, canonical Book/BookDto
+(Id, Title, AuthorId), CreateBookDto/UpdateBookDto with no Id, and
+IBookRepository with CancellationToken everywhere and Task<bool>
+Update/Delete. Entra registrations from SEC3-P1 already exist in my tenant;
+use placeholders [TENANT_ID] and [API_CLIENT_ID] only, no client secret.
+Task: show (1) the Microsoft.Identity.Web package, (2) the AzureAd
+appsettings section with Instance https://login.microsoftonline.com/,
+TenantId, ClientId and Audience api://library, (3) Program.cs with
+AddAuthentication using the JWT bearer scheme plus
+AddMicrosoftIdentityWebApi reading the AzureAd section, (4) policies
+BooksRead requiring scope books.read and BooksWrite requiring
+books.write via RequireScope, plus a fallback policy requiring an
+authenticated user, and (5) middleware order UseHttpsRedirection,
+UseAuthentication, UseAuthorization, MapControllers, explaining each in
+one line. Explain first what signature, issuer, audience and expiry
+validation each prove, then wait for my approval before coding.
+Acceptance: app starts; an endpoint with no Authorize attribute still
+requires authentication (fallback); invalid or wrong-audience tokens
+are rejected with 401.
 ```
 
-### Prompt 4 — Controller protection
+### SEC3-P3 · Protect BooksController (build)
 
 ```text
-Protect my BooksController (route api/books, injected
-IBookRepository, BookDto.From mapping, BookInputDto with Title and
-Author) so reads are public and writes are protected. Placeholders
-only; no secrets.
-
-Requirements: GET list is [AllowAnonymous] and returns 200 with DTOs.
-POST, PUT {id:int}, and DELETE {id:int} each carry
-[Authorize(Policy = "BooksWrite")]. POST maps BookInputDto into the
-repository call and returns 201 Created with BookDto.From(created).
-PUT returns 404 when the book is missing, otherwise 200 with the
-DTO. DELETE returns 204 on success and 404 when missing. Do not
-return entities; DTOs only.
-
-Acceptance: show the complete controller, then list the expected
-status for: GET no token, POST no token, POST books.read token,
-POST books.write token.
+Context: BooksController at [Route("api/books")] with IBookRepository
+constructor-injected into a private readonly field, policies BooksRead
+and BooksWrite from SEC3-P2, canonical DTOs and repository as described
+there. CancellationToken in every action, passed through; the controller
+never calls SaveChanges; no entity type in any signature.
+Task: add [Authorize(Policy = "BooksRead")] to GET list and GET by id
+(empty list is 200 with [], missing book is 404), and
+[Authorize(Policy = "BooksWrite")] to POST (CreateBookDto in, map to
+Book, AddAsync, CreatedAtAction 201), PUT by id (UpdateBookDto in,
+Task<bool> false means 404, else 204) and DELETE by id (false means
+404, else 204). Explain why plain [Authorize] alone would not check
+any scope, then wait for approval before coding.
+Acceptance receipts (curl, token in an environment variable, never
+pasted): GET with books.read gives 200; POST no token gives 401 with a
+WWW-Authenticate Bearer challenge; POST books.read only gives 403;
+POST books.write gives 201.
 ```
 
-### Prompt 5 — Debug 401 vs 403
+### SEC3-P4 · Fake-auth integration tests and 401/403 debugging (verify/debug)
 
 ```text
-Help me debug Entra ID responses from my library API. Do not ask me
-to paste a real token, secret, tenant ID, or client ID; I will
-describe claims by name only (aud, iss, scp, exp) with placeholder
-values.
-
-Walk me through this decision tree and tell me what to check at each
-step: (1) 401 with no token — expected? (2) 401 with a token —
-check expiry, issuer (my tenant), and audience
-(api://<API_CLIENT_ID>). (3) 403 with a valid token — check the scp
-claim contains books.write, the policy name matches exactly, and
-UseAuthentication runs before UseAuthorization. (4) Frontend
-behaviour: sign in once and retry on 401; show no-access and never
-loop on 403.
-
-Acceptance: a checklist I can run with curl — GET no token = 200,
-POST no token = 401, POST books.read token = 403, POST books.write
-token = 201 — plus the most likely cause for each wrong result.
+Context: secured BooksController from SEC3-P3. Do not ask me to paste a
+real token, secret, tenant ID or client ID; describe claims by name
+(scp, roles, aud, exp) with placeholder values only.
+Task: (1) show an integration-test fake authentication handler that
+builds a user from chosen claims (scp books.read, scp books.write, or
+anonymous), replacing the default scheme in the test factory, with
+assertions GET read 200, POST read-only 403, POST write 201, POST
+anonymous 401; each user gets only the claim being tested. (2) Give a
+debugging decision tree: 401 with a token (check expiry, issuer,
+audience api://library), 403 with a valid token (check scp contains
+books.write, policy name spelling, middleware order), sign-in errors
+AADSTS50011, AADSTS65001 and AADSTS700016 explained generically, and
+Angular handling (401 sign in once and retry once; 403 access denied,
+never loop).
+Acceptance: tests pass with no real tenant, plus one manual smoke test
+checklist for my own tenant with placeholders replaced locally.
 ```
 
+### SEC3-P5 · Predict 401 vs 403 (on-screen prompt, verbatim)
+
+```text
+Predict first: a valid token has scp books.read and aud api://library. I send POST /api/books with title Dune and authorId 7. 1) 200, 401, 403, or 201? 2) Does the Create action run? 3) What should Angular show, and should it retry sign-in? Explain step by step.
+```
 
 ## Worked example
-`GET /api/books/1` → `200` + BookDto JSON · missing id → `404` · empty list → `200 []` (never 404).
+GET /api/books with a books.read token gives 200. POST with no token gives 401 with a WWW-Authenticate Bearer challenge. POST with books.read only gives 403 and Create never runs. POST with books.write gives 201. Empty list is 200 with [], never 404; missing book is 404.
