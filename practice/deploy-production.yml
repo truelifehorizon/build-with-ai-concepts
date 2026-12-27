@@ -1,0 +1,44 @@
+# .github/workflows/deploy-production.yml — placeholders only.
+# Required reviewers and the main-only branch rule are configured on the
+# GitHub "production" environment itself, not in this YAML.
+name: Deploy production
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write   # OIDC login to Azure, no stored cloud password
+  contents: read
+jobs:
+  deploy-production:
+    if: github.ref == 'refs/heads/main'
+    environment: production        # approval gate + production secrets
+    concurrency:
+      group: production
+      cancel-in-progress: false    # never cancel a running deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the tested artifact (no rebuild)
+        uses: actions/download-artifact@v4
+        with:
+          name: books-api
+          path: ./publish
+      - name: Log in to Azure with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy to the staging slot
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.APP_NAME }}
+          slot-name: staging
+          package: ./publish
+      - name: Smoke test the slot before any user sees it
+        run: curl --fail https://${{ vars.APP_NAME }}-staging.azurewebsites.net/health
+      - name: Swap slots (swap again to roll back)
+        run: >
+          az webapp deployment slot swap
+          --name ${{ vars.APP_NAME }}
+          --resource-group ${{ vars.RESOURCE_GROUP }}
+          --slot staging
+          --target-slot production
