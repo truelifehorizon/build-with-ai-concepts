@@ -1,0 +1,55 @@
+# .github/workflows/ci.yml — canonical workflow taught in CICD1.
+# Copy practice/ci.yml to this path in your own repository.
+# No secrets, no deployment: CI proves a change is safe to merge.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: >-
+    ${{ github.event_name == 'pull_request' }}
+jobs:
+  api:
+    name: API build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Restore
+        run: dotnet restore apps/api.tests/LibraryApi.Tests.csproj
+      - name: Build
+        run: dotnet build apps/api.tests/LibraryApi.Tests.csproj --no-restore --configuration Release
+      - name: Test
+        run: dotnet test apps/api.tests/LibraryApi.Tests.csproj --no-build --configuration Release
+  web:
+    name: Web build and test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install exactly
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Test once
+        run: npm test -- --watch=false
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+          if-no-files-found: error
