@@ -1,121 +1,48 @@
-# Dependency Injection Deep Dive in .NET: Transient, Scoped, Singleton — Build with AI: Concepts (.NET 3)
+# DI Deep Dive: Descriptors, Disposal, Keyed Services — Build with AI: Concepts
 
 Playlist: **dotnet** · Branch: `dotnet/dotnet3-dependency-injection-deep-dive-in-net-transient`
 
 Watch the video, try the prompts below with your AI tool, compare with `practice/`, then verify.
 
+Standalone library API (`/api/books`). Canonical contract: Book/BookDto carry Id, Title, AuthorId; separate CreateBookDto/UpdateBookDto (Title required, maximum 200 characters; AuthorId at least 1; no Id); IBookRepository with CancellationToken everywhere, `Task<bool>` update/delete (false means missing), repository owns SaveChanges, AsNoTracking reads ordered by Title. Empty list is `200 []`, never 404. Advanced dependency injection mechanics only: lifetimes and captive-dependency basics are taught in SOLID3 and referenced, not retaught. Service descriptors, last-registration-wins versus IEnumerable, disposal ownership and disposable-transient pile-up, a transient captured by a singleton, ValidateScopes/ValidateOnBuild timing (build versus first activation), IServiceProvider legitimate edges versus the service locator anti-pattern, and keyed services versus factories. Next: Next, DotNet4: error handling and logging, one problem details shape and searchable structured logs.
+
 ## Copy-paste AI prompts for your own project
 
-### DotNet3-P1 · Register services with lifetimes (build)
+### DotNet3-P0 · On-screen prompt (predict first, verbatim)
+
 ```text
-Context: ASP.NET Core library API. IBookRepository.GetByIdAsync(int)
-returns Task<Book?>; Book has Id, Title, AuthorId;
-BookDto(int Id, string Title, int AuthorId); EfBookRepository takes
-LibraryDbContext; connection string named "Library" in configuration.
-Task: explain first which lifetime each service should get and why,
-based on what state it holds and whether it is thread-safe. Wait for
-my approval, then write the Program.cs registrations: AddDbContext
-(scoped by default), AddScoped<IBookRepository, EfBookRepository>(),
-AddSingleton<BookCatalogCache>() (ConcurrentDictionary-backed), and
-AddTransient<BookSlugGenerator>() (stateless). Then show
-BooksController(IBookRepository books) with GetById returning 404 for
-a null book and Ok(BookDto) 200 for a found book.
-Constraints: no new for dependencies outside Program.cs; no
-IServiceProvider in controllers.
-Acceptance checks: GET /api/books/7 returns 200 + BookDto JSON, a
-missing id returns 404; a fake IBookRepository can be passed to the
-controller constructor in a test with no container or database.
-Worked example from the video:
-builder.Services.AddScoped<IBookRepository, EfBookRepository>();
-builder.Services.AddSingleton<BookCatalogCache>();
-builder.Services.AddTransient<BookSlugGenerator>();
+Audit my Program.cs registrations. For each, name service type, implementation, and lifetime. Flag disposable transients resolved in a loop and any singleton capturing a transient. Say whether keyed services or a factory fits my CSV and JSON exporters. Explain first, then verify GET /api/books/7 returns 200 and a missing book returns 404.
 ```
 
-### DotNet3-P2 · Lifetime audit (review)
+### DotNet3-P1 · List every descriptor (review)
+
 ```text
-Here are my registrations from Program.cs: [PASTE CODE]
-Audit every lifetime. Explain first, for each service: what state
-does it hold, is it thread-safe, who shares this instance, and when
-is it disposed? Then flag mismatches in a table: service, current
-lifetime, recommended lifetime, reason. Pay special attention to
-DbContext or repository types registered singleton, singletons
-holding per-request state, expensive transients resolved repeatedly,
-and disposable transients resolved inside a long-lived scope.
-Do not change code yet.
-Acceptance checks: every recommendation names the state/threading
-fact that forces it; anything wrapping a DbContext ends up scoped,
-or you explain exactly why not.
-Worked example: EfBookRepository is scoped because it wraps the
-scoped, non-thread-safe LibraryDbContext; BookSlugGenerator is
-transient because it is lightweight and stateless; BookCatalogCache
-is singleton only because its ConcurrentDictionary is thread-safe.
+Context: ASP.NET Core library API at /api/books. Canonical contract: Book and BookDto carry Id, Title, AuthorId; CreateBookDto and UpdateBookDto carry Title (required, maximum 200 characters) and AuthorId (at least 1), with no Id; IBookRepository has five methods, every one taking a CancellationToken, UpdateAsync and DeleteAsync return Task of bool (false means missing), the repository owns SaveChanges, and reads use AsNoTracking ordered by Title. Task: list every registration in my Program.cs as a service descriptor: service type, implementation type or factory, and lifetime. Explain first, then flag any service registered more than once and say which one a single resolution receives and which ones IEnumerable receives. Do not change code yet. Acceptance checks: every descriptor is named; duplicate registrations are called out explicitly; no lifetime is changed without my approval.
 ```
 
-### DotNet3-P3 · Captive-dependency hunt and fix (review + fix)
+### DotNet3-P2 · Audit disposal ownership (review)
+
 ```text
-Here are my registrations and the constructors that consume them:
-[PASTE Program.cs REGISTRATIONS + CONSTRUCTORS]
-Hunt for captive dependencies: any longer-lived service capturing a
-shorter-lived one — singleton capturing scoped, singleton capturing
-transient, scoped capturing a transient that wraps scoped state.
-Explain first what breaks in each case (stale tracked data,
-thread-safety failures, disposed-object errors) and whether scope
-validation in Development would catch it. Then propose the smallest
-fix per finding: change the consumer's lifetime, or inject
-IServiceScopeFactory and create one scope per operation for genuine
-background work. Wait for my approval before changing code.
-Acceptance checks: no singleton's dependency graph reaches a scoped
-service; the app starts in Development with scope validation on;
-each fix is verified by two requests returning fresh data.
-Worked example from the video: AddSingleton<BookReportService>()
-injecting scoped IBookRepository is captive; fix with
-AddScoped<BookReportService>(), or a LoanReminderWorker that injects
-IServiceScopeFactory, calls CreateScope() per job, resolves
-IBookRepository inside the scope, and disposes the scope at job end.
+Here are my Program.cs registrations and the constructors that consume them: [PASTE CODE]. Audit disposal ownership. Explain first, for each disposable service: who created it, who tracks it, and who disposes it. Flag disposable transients resolved repeatedly inside one long-lived scope, anything resolved from the root provider, and any singleton capturing a transient so the transient quietly lives for the whole application. Then propose the smallest fix per finding and wait for my approval. Acceptance checks: no disposable transient piles up inside one scope; no singleton's dependency graph holds a transient that holds per-request state; GET /api/books/7 still returns 200 and a missing book returns 404.
+```
+
+### DotNet3-P3 · Scope validation timing (build)
+
+```text
+Turn on scope validation in my ASP.NET Core library API and explain the timing. Show where ValidateScopes and ValidateOnBuild are set, which environment enables them by default with WebApplication.CreateBuilder, and predict three cases before running anything: a missing registration with validation off, the same missing registration with ValidateOnBuild on, and resolving a scoped IBookRepository from the root provider with ValidateScopes on. For each case say whether the app fails at build, at first activation, or not at all, and quote the exception message I should expect. Change nothing else. Acceptance checks: the app starts in Development with validation on; a deliberate missing registration fails at build, not on the first request.
 ```
 
 ### DotNet3-P4 · Remove the service locator (refactor)
+
 ```text
-Here is a controller that injects IServiceProvider and calls
-GetRequiredService inside its actions: [PASTE CODE]
-Explain first which real dependencies the constructor is hiding,
-when a missing registration would surface, and why tests currently
-need to fake the whole container. Wait for my approval, then refactor
-to constructor injection: declare each dependency as a constructor
-parameter (primary constructor is fine) and delete every
-GetRequiredService/GetService call from the controller. If a
-dependency genuinely needs runtime choice, propose a factory
-registration in Program.cs instead of resolving in the action.
-Constraints: behaviour unchanged — null book still returns 404,
-found book still maps to BookDto and returns 200.
-Acceptance checks: no IServiceProvider remains in any controller;
-the controller can be unit-tested by passing a fake IBookRepository
-directly; GET /api/books/7 returns 200 and a missing id 404.
+Here is a controller that injects IServiceProvider and calls GetRequiredService inside its actions: [PASTE CODE]. Explain first which real dependencies the constructor is hiding, when a missing registration would surface, and why tests must fake the whole container. Wait for my approval, then refactor to constructor injection, keeping the get action calling books.GetByIdAsync(id, ct), returning 404 for a null book and 200 with BookDto (Id, Title, AuthorId) for a found book. Keep IServiceProvider only at legitimate edges: the composition root in Program.cs, factory registrations, and creating a scope per background job with IServiceScopeFactory. Acceptance checks: no IServiceProvider remains in any controller; a fake IBookRepository can be passed straight into the constructor in a test.
 ```
 
 ### DotNet3-P5 · Keyed services vs factory (build)
+
 ```text
-Context: ASP.NET Core library API (.NET 8 or later) with
-IBookExporter implemented by CsvBookExporter and JsonBookExporter.
-Task: explain first when a keyed service fits (choice fixed where
-the dependency is injected) versus a factory (choice depends on
-runtime data such as a format value from the request). Wait for my
-approval, then register both exporters with AddKeyedScoped under the
-keys "csv" and "json", show an ExportService that always exports CSV
-via [FromKeyedServices("csv")] IBookExporter, and register
-Func<string, IBookExporter> as a scoped factory using
-GetRequiredKeyedService for the runtime-choice case.
-Constraints: unknown keys must fail loudly, not silently fall back.
-Acceptance checks: the CSV service exports CSV; the factory returns
-the JSON exporter for "json" and throws for an unregistered key;
-both exporters remain scoped, so neither can capture request state
-beyond one request.
-On-screen prompt from the video (full form):
-Audit dependency injection in my library API. List every
-registration in Program.cs with its lifetime, flag any singleton
-capturing a scoped service, and replace any IServiceProvider lookups
-inside controllers with constructor injection. Explain each change
-first, then verify GET /api/books/7 re
+Context: ASP.NET Core library API (.NET 8 or later) with IBookExporter implemented by CsvBookExporter and JsonBookExporter. Task: explain first when a keyed service fits (the choice is fixed where the dependency is injected) versus a factory (the choice depends on runtime data, such as a format value from the request). Wait for my approval, then register both exporters with AddKeyedScoped under the keys csv and json, show a service that always exports CSV via the FromKeyedServices attribute, and register a scoped Func of string to IBookExporter factory using GetRequiredKeyedService for the runtime-choice case. Unknown keys must fail loudly, never silently fall back. Acceptance checks: the fixed service exports CSV; the factory returns the JSON exporter for json and throws for an unregistered key; both exporters stay scoped.
+```
 
 ## Worked example
-`GET /api/books/1` → `200` + BookDto JSON · missing id → `404` · empty list → `200 []` (never 404).
+`GET /api/books/7` gives `200` plus BookDto JSON (id, title, authorId) · missing id gives `404` · empty list gives `200 []` (never 404). Registering a second IBookRepository after EfBookRepository silently replaces it for a single resolution (last wins), while `IEnumerable<IBookRepository>` receives both in registration order. Resolving the scoped repository from the root provider with ValidateScopes on throws InvalidOperationException: Cannot resolve scoped service 'IBookRepository' from root provider. The fixed CSV service exports CSV; the factory returns the JSON exporter for "json" and throws for an unknown key.
