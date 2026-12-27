@@ -1,0 +1,96 @@
+# .github/workflows/deploy.yml — CD to Azure with OIDC, no stored secret.
+# Placeholders only: replace YOUR_* names, project paths and dist path.
+# IDs are names, kept in environment variables. There is NO client
+# secret or password anywhere in this file. The Static Web Apps token
+# is fetched at run time through the OIDC login, masked, never stored.
+# PRODUCTION_URL variable: site origin with no trailing slash.
+name: Deploy to Azure
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Test the API
+        run: dotnet test src/Library.Api.Tests/Library.Api.Tests.csproj
+      - name: Publish the API package
+        run: >-
+          dotnet publish src/Library.Api/Library.Api.csproj
+          --configuration Release --output artifacts/api
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/library-web/package-lock.json
+      - name: Build the Angular app
+        working-directory: src/library-web
+        run: |
+          npm ci
+          npm run build -- --configuration production
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-package
+          path: artifacts/api
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: src/library-web/dist/library-web/browser
+
+  deploy:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: Download the tested API package (no rebuild)
+        uses: actions/download-artifact@v4
+        with:
+          name: api-package
+          path: artifacts/api
+      - name: Download the tested web build (no rebuild)
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: artifacts/web
+      - name: Log in to Azure with OIDC (names from vars, no secret)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy API to App Service (placeholder app name)
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: YOUR_API_APP_NAME
+          package: artifacts/api
+      - name: Deploy web to Static Web Apps (placeholder name)
+        run: |
+          TOKEN=$(az staticwebapp secrets list \
+            --name YOUR_SWA_NAME \
+            --resource-group YOUR_RESOURCE_GROUP \
+            --query properties.apiKey --output tsv)
+          echo "::add-mask::$TOKEN"
+          npx --yes @azure/static-web-apps-cli deploy artifacts/web \
+            --deployment-token "$TOKEN" --env production
+      - name: Smoke tests (proof, not hope)
+        run: |
+          curl --fail --silent --show-error "${{ vars.PRODUCTION_URL }}/health"
+          curl --fail --silent --show-error "${{ vars.PRODUCTION_URL }}/api/books"
+          curl --fail --silent --show-error "${{ vars.PRODUCTION_URL }}/"
+      - name: Record what is live
+        run: echo "Deployed commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
