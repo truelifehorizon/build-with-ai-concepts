@@ -1,93 +1,42 @@
-# Testing & Architecture in .NET: xUnit, WebApplicationFactory, Clean Layers (Concepts: .NET 6)
+# .NET Testing with xUnit and WebApplicationFactory — Build with AI: Concepts
 
 Playlist: **dotnet** · Branch: `dotnet/dotnet6-testing-architecture-in-net-xunit-webapplication`
 
 Watch the video, try the prompts below with your AI tool, compare with `practice/`, then verify.
 
+Standalone library API (`/api/books`), final Concepts branch. Canonical contract: Book/BookDto(Id, Title, AuthorId); separate CreateBookDto/UpdateBookDto (Title required, maximum 200, AuthorId at least 1, no Id); IBookRepository with CancellationToken everywhere, `Task<bool>` update/delete, repository owns SaveChanges, AsNoTracking reads ordered by Title; controller calls the repository directly, no service layer, one project is fine at this scale. This branch adds: a full fake repository, xUnit unit tests, WebApplicationFactory integration tests with a SQLite test database, and one architecture test. Then revisit any Concepts playlist and build your own small API.
+
 ## Copy-paste AI prompts
 
-### DotNet6-P1 · Design the layers first (no code)
+### P0 · Predict first (on-screen prompt, verbatim)
 ```text
-Explain first, no code yet. Design clean layering for an ASP.NET Core
-library API (GET /api/books, GET /api/books/{id}). Projects: Domain,
-Application, Infrastructure, Api, plus unit and integration test projects.
-Specify: what lives in each project; every project reference and its
-direction; where IBookRepository is defined and where EfBookRepository
-implements it; where BookDto lives; and how Program.cs registers services.
-Constraints: Domain references nothing and has no EF Core dependency;
-Application references Domain only; only Api references Infrastructure,
-for dependency-injection registration; controllers never use DbContext
-and return DTOs, never entities. Wait for my approval before code.
+Predict first: get requests for book 42 and book 99 return which statuses in a unit test and over HTTP, and which level proves an invalid post request returns 400? Then plan tests for your own small API: one unit test with a fake, one integration test, and one architecture rule. Never weaken an assertion to pass.
 ```
-Acceptance checks: reference arrows point inward only; no cycles; IBookRepository is in Application, its EF implementation in Infrastructure; I can state each rule in one sentence.
 
-### DotNet6-P2 · Unit tests with a fake repository
+### P1 · Fake repository and unit tests (build)
 ```text
-Context: BooksController depends only on IBookRepository:
-[PASTE INTERFACE]. GetOne(id) returns 200 with BookDto when found and
-404 when the repository returns null. xUnit test project.
-Task: write a FakeBookRepository (in-memory dictionary, working
-implementation, not a mock) and xUnit tests named
-GetOne_Existing_Returns200WithDto and GetOne_Missing_Returns404, in
-arrange/act/assert. Seed book 42 (title "Dune") for the 200 case.
-Explain each assertion in plain language. Constraints: no web server,
-no database, no mocking library. Do not weaken any assertion.
+Context: ASP.NET Core library API at /api/books. BooksController depends only on IBookRepository with five methods, CancellationToken everywhere, Task of bool for update and delete. Explain first, then write a FakeBookRepository implementing the full interface over an in-memory dictionary seeded with book 42, title Dune, AuthorId 7, plus xUnit unit tests named GetById_Found_Returns200 and GetById_Missing_Returns404 in arrange, act, assert form, awaiting every call and never using .Result. No web server, no database, no mocking library. Acceptance checks: both tests pass with dotnet test; the 200 test asserts the BookDto fields Id, Title and AuthorId, not just the status; removing the null check in the controller makes a test fail; no assertion was weakened.
 ```
-Acceptance checks: both tests pass with `dotnet test`; the 404 test asserts NotFoundResult; the 200 test asserts the DTO fields, not just the status; removing the null check in the controller makes a test fail.
 
-### DotNet6-P3 · Integration tests with WebApplicationFactory
+### P2 · Integration tests with WebApplicationFactory (build)
 ```text
-Context: ASP.NET Core library API, Program.cs uses top-level statements,
-EF Core LibraryDbContext registered in DI. [PASTE Program.cs]
-Task: write xUnit integration tests using
-WebApplicationFactory<Program> and HttpClient proving
-GET /api/books/42 returns 200 with BookDto JSON and GET /api/books/99
-returns 404. Replace the DbContext registration with a test database
-(SQLite in-memory or Testcontainers — explain your choice and why not
-the EF Core in-memory provider), seed book 42, and ensure tests never
-touch production data or connection strings. Show any change needed so
-Program is visible to the test project. Explain what these tests prove
-that unit tests cannot.
+Context: ASP.NET Core library API at /api/books, top-level statements in Program.cs, Entity Framework Core LibraryDbContext registered in dependency injection. Explain first, then write xUnit integration tests with WebApplicationFactory of Program and HttpClient proving a get request for book 42 returns 200 with BookDto JSON, book 99 returns 404, and an invalid post request with an empty title returns the automatic 400. Show the public partial class Program line the test project needs, swap the DbContext registration for a test database in ConfigureWebHost, seed book 42, and never touch production data. Use SQLite in-memory with one shared open connection, and explain the shared-connection trap and why not the Entity Framework Core in-memory provider. Acceptance checks: tests pass with no production connection string; breaking a route template makes a test fail; JSON field names are asserted.
 ```
-Acceptance checks: tests run green locally and in CI with no production connection string; seeding is isolated per test run; JSON field names are asserted; breaking a route template makes a test fail.
 
-### DotNet6-P4 · Fakes vs mocks decision
+### P3 · Fakes versus mocks decision (review)
 ```text
-Explain with my library API: IBookRepository for data access, and an
-IOverdueNotifier that emails members. For each dependency, tell me
-whether a fake, a stub, or a mock fits best in xUnit tests, and why.
-Show one small example each: a fake repository asserting behaviour,
-and a mock (Moq or NSubstitute — pick one) verifying the notifier was
-called exactly once. Warn me where mocking would make tests mirror the
-implementation and break on refactor.
+Explain with my library API which test double fits each dependency and why: IBookRepository for data access, and an overdue notifier that emails members. Show one small example each: a fake repository asserting behaviour through the controller, and a mock verifying the notifier was called exactly once. Warn me where mocking would make tests mirror the implementation and break on refactor, and where a stub returning canned answers is enough. Acceptance checks: the repository gets a fake with behaviour assertions; the notifier gets interaction verification; no mock asserts internal call order without a reason.
 ```
-Acceptance checks: repository gets a fake with behaviour assertions; notifier gets interaction verification; examples compile as fragments with usings stated; no mock asserts internal call order without a reason.
 
-### DotNet6-P5 · Architecture test + CI gate
+### P4 · Architecture mapping and one architecture test (build)
 ```text
-Context: solution with Library.Domain, Library.Application,
-Library.Infrastructure, Library.Api and an xUnit test project.
-Task: add architecture tests (NetArchTest or equivalent) asserting:
-1) Domain has no dependency on Microsoft.EntityFrameworkCore or on
-Infrastructure/Api; 2) Application does not depend on Infrastructure;
-3) controllers do not depend on LibraryDbContext. Then show the CI step
-that runs dotnet test on every push so a broken rule fails the build.
-Explain each rule in one sentence. Do not change production code.
+Context: my library API is one project today: BooksController calls IBookRepository, EfBookRepository uses LibraryDbContext, and DTOs go in and out. Explain first whether I need more projects yet, then map this exact code onto layers without adding a service layer: what would move where if the app grew, which references would point which way, and what stays fine in a single project at small scale. Then add one architecture test with NetArchTest asserting controllers do not depend on LibraryDbContext. Acceptance checks: deliberately referencing the DbContext from the controller makes the architecture test fail red; removing it makes it pass green; no production code was restructured just to satisfy a diagram.
 ```
-Acceptance checks: deliberately adding an EF Core reference to Domain makes a test fail; CI runs the full suite (unit + integration + architecture) on push; rules match the project references from P1.
 
-### DotNet6-P6 · Quiz me
+### P5 · Quiz me (predict-first)
 ```text
-Quiz me one question at a time on .NET testing and architecture, using
-a library API, and wait for my answer. Cover: test pyramid shape and
-why; predict 200/404 for GET /api/books/42 and /api/books/99 at unit
-and integration level; fake vs stub vs mock; what WebApplicationFactory
-proves that a unit test cannot; which project may reference
-Infrastructure and why; and what an architecture test guards. Score me
-and re-ask anything I missed.
+Quiz me one question at a time and wait for my answer before revealing the correct one. Use a library API at /api/books with a fake IBookRepository and WebApplicationFactory integration tests. Cover: the test pyramid shape and why; predict 200 or 404 for book 42 and book 99 at unit level and over HTTP; which level proves an invalid post request returns 400, and why a unit test cannot; fake versus stub versus mock; the SQLite shared-connection trap; anonymous 200 versus an authorized API rejecting anonymous calls; and one architecture rule a test can enforce. Score me at the end and re-ask anything I missed.
 ```
-Acceptance checks: one question at a time; predictions before answers; final score with re-asks.
-
 
 ## Worked example
-`GET /api/books/1` → `200` + BookDto JSON · missing id → `404` · empty list → `200 []` (never 404).
+Unit level (fake repository, seeded book 42 Dune, AuthorId 7): GetById 42 gives `200` with the BookDto, GetById 99 gives `404`, empty list gives `200 []`. Integration level (real pipeline, seeded test database): GET /api/books/42 gives `200` JSON, GET /api/books/99 gives `404`, and an invalid POST with an empty title gives the automatic `400` — pipeline behaviour only an integration test can prove. Anonymous GET gives `200` in this app because no authorize attribute is applied; a secured app would give `401` and the test would send a token. Referencing LibraryDbContext from BooksController makes the architecture test fail red; calling IBookRepository instead makes it pass green.
