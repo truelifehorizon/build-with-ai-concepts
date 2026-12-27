@@ -1,83 +1,48 @@
-# Error Handling & Logging in .NET — ProblemDetails, ILogger, Correlation IDs (Concepts: DotNet4)
+# Error Handling and Logging in .NET: Problem Details, ILogger — Build with AI: Concepts
 
 Playlist: **dotnet** · Branch: `dotnet/dotnet4-error-handling-logging-in-net`
 
 Watch the video, try the prompts below with your AI tool, compare with `practice/`, then verify.
 
-## Copy-paste AI prompts
+Standalone library API (`/api/books`). Canonical contract: Book/BookDto carry Id, Title, AuthorId; separate CreateBookDto/UpdateBookDto (Title required, maximum 200 characters; AuthorId at least 1; no Id); IBookRepository with CancellationToken everywhere, `Task<bool>` update/delete (false means missing), repository owns SaveChanges, AsNoTracking reads ordered by Title. Empty list is `200 []`, never 404. Expected failures (400 invalid input, 404 missing book) return deliberately and stay calm in the logs; unexpected failures bubble to one IExceptionHandler that logs the full exception once and answers with a generic 500. Problem details (RFC 9457, application/problem+json) with CustomizeProblemDetails stamping instance and traceId, pipeline order, structured ILogger templates searchable by BookId and traceId, correlation middleware keeping client header, TraceIdentifier and Activity distinct, log levels by who must act, the never-log-secrets-or-personal-data hard rule, and honest health checks. Next: Next, DotNet5: validation and the options pattern, failing fast on bad input and bad configuration.
 
-### DotNet4-P1 · Design error handling before coding
+## Copy-paste AI prompts for your own project
+
+### DotNet4-P0 · On-screen prompt (predict first, verbatim)
+
 ```text
-Explain first, no code yet. Design error handling for an ASP.NET Core
-library API with GET /api/books and GET /api/books/{id}. Split failures
-into expected (400 invalid input, 404 book not found, 409 already
-borrowed) and unexpected (bug, database down, timeout). For each: who
-returns it, the exact ProblemDetails shape (RFC 9457, application/
-problem+json: type, title, status, detail, instance, traceId extension),
-and the log level. State what the client must never see. Wait for my
-approval before any code.
+In my library API, GET /api/books/999 returns 500 with a stack trace, and the log says Book 999 failed as plain text. Should a missing book be 404 or 500, and why? Rewrite the response as problem details JSON with a traceId, and rewrite the log line with ILogger and a BookId property. Explain step by step.
 ```
-Acceptance checks: expected cases return deliberately with no exception and no Error log; unexpected cases bubble to one handler, log Error once with the full exception, and return a generic 500; every error body has the same ProblemDetails fields plus traceId; no stack trace, SQL or connection string reaches the client.
 
-### DotNet4-P2 · Implement the middleware wiring
+### DotNet4-P1 · Design error handling before coding (design)
+
 ```text
-Implement error handling in my ASP.NET Core library API (GET /api/books).
-In Program.cs: AddProblemDetails with CustomizeProblemDetails adding a
-traceId extension from HttpContext.TraceIdentifier, UseExceptionHandler
-early in the pipeline, and UseStatusCodePages. In BooksController, return
-Problem(statusCode: 404, title: "Book not found", detail: ...) when the
-book is null — do not throw. Rely on [ApiController] for automatic 400
-ValidationProblemDetails. Show me the full Program.cs and the GET action,
-then tell me how to test 404, 400 and a forced 500. No try/catch in
-every action.
+Context: ASP.NET Core library API at /api/books. Canonical contract: Book and BookDto carry Id, Title, AuthorId; CreateBookDto and UpdateBookDto carry Title (required, maximum 200 characters) and AuthorId (at least 1), with no Id; IBookRepository has five methods, every one taking a CancellationToken, UpdateAsync and DeleteAsync return Task of bool (false means missing), the repository owns SaveChanges, and reads use AsNoTracking ordered by Title. Task: explain first, no code yet. Split failures into expected (400 invalid input, 404 missing book) and unexpected (bug, database down, timeout). For each one say who returns it, the exact problem details shape (RFC 9457, application/problem+json: type, title, status, detail, instance, plus a traceId extension), and the log level. State what the client must never see. Wait for my approval before any code. Acceptance checks: expected cases return deliberately with no exception and no Error log; unexpected cases bubble to one handler, log Error once with the full exception, and return a generic 500.
 ```
-Acceptance checks: UseExceptionHandler sits before MapControllers; the 404 body matches the ProblemDetails example with traceId; invalid input returns 400 with an errors object; a forced exception returns a generic 500 with no stack trace in the body; the developer exception page appears only in Development.
 
-### DotNet4-P3 · Convert my logs to structured logging
+### DotNet4-P2 · Implement the handler and pipeline (build)
+
 ```text
-Review these ILogger calls from my library API and convert them to
-structured logging. Rules: message templates with named PascalCase
-properties ({BookId}, {CorrelationId}), values passed as arguments,
-never string interpolation; keep templates constant; choose the level by
-who must act (Trace/Debug local only, Information milestones, Warning
-handled-but-odd, Error request failed, Critical app in trouble); flag
-and remove anything logging a password, token, Authorization header,
-connection string, full request body, email or home address — replace
-with identifiers and outcomes. Show before/after for each line and
-explain what I can now search that I could not before.
+Implement error handling in my ASP.NET Core library API at /api/books. In Program.cs register AddProblemDetails with CustomizeProblemDetails stamping a traceId extension from HttpContext.TraceIdentifier and the instance from the request path, register a GlobalExceptionHandler implementing IExceptionHandler that logs the full exception once at Error and writes a generic 500 problem details response through IProblemDetailsService, then order the pipeline: correlation middleware first, UseExceptionHandler early, UseStatusCodePages, and MapControllers last. In BooksController, GetByIdAsync(int id, CancellationToken ct) returns Problem with status 404, title Book not found, and a detail naming the id when the repository returns null; never throw for a missing book. Rely on ApiController for automatic 400 validation problem details. No try catch in every action. Show the full Program.cs, the handler, and the get action, and the exact JSON each of 404, 400 and a forced 500 produces; code and JSON must match. Acceptance checks: no stack trace, SQL or file path in any response body; the developer exception page appears only in Development.
 ```
-Acceptance checks: no interpolated log messages remain; every property is named and searchable (for example BookId == 999); expected 404s are not logged at Error; no secret or PII is logged, and redactions happen before logging; production level guidance is Information and above.
 
-### DotNet4-P4 · Debug with a traceId
+### DotNet4-P3 · Convert logs to structured logging (refactor)
+
 ```text
-Help me debug a 500 from GET /api/books/999. The response body is
-ProblemDetails with traceId "0HN7EXAMPLE" and no stack trace. Walk me
-through, one step at a time: searching the server logs for that traceId;
-reading the single Error entry with the full exception; using the
-correlation scope to see every log line from that request in order;
-deciding whether this was really unexpected or an expected case (400,
-404 or 409) wrongly thrown as an exception; and the smallest fix. Do
-not ask me to paste secrets, tokens or connection strings — identifiers
-and redacted log lines only.
+Review these ILogger calls from my library API and convert them to structured logging: [PASTE CODE]. Rules: message templates with named PascalCase properties such as BookId and CorrelationId, values passed as arguments, never string interpolation; keep templates constant; choose each level by who must act (Trace and Debug for local diagnosis, Information for milestones, Warning for handled but odd, Error for a failed request, Critical when the app itself is in trouble); expected 404 responses are Information at most, never Error. Flag and remove anything logging a password, token, Authorization header, connection string, full request body, email or home address, replacing it with identifiers and outcomes. Show before and after for each line and explain what I can now search that I could not before. Acceptance checks: no interpolated log messages remain; BookId equals 999 is a searchable property; no secret or personal data is logged.
 ```
-Acceptance checks: debugging starts from the traceId, not from guessing; the full exception is read server-side only; expected-vs-unexpected is decided explicitly before fixing; no secret or PII is pasted into the chat; the fix keeps the generic 500 body unchanged.
 
-### DotNet4-P5 · Quiz me: expected, unexpected, or never log?
+### DotNet4-P4 · Add correlation middleware (build)
+
 ```text
-Quiz me on .NET error handling and logging, one question at a time, and
-wait for my answer before revealing the correct one. Use a library API,
-GET /api/books. Cover: predict 400, 404, 409 or 500 for invalid input, a
-missing book, an already-borrowed book and a database outage; name the
-five ProblemDetails fields plus one extension; where AddProblemDetails,
-UseExceptionHandler and UseStatusCodePages go in Program.cs; rewrite an
-interpolated log line with a {BookId} template property; pick the log
-level for a milestone, a handled retry and an unhandled exception; what
-a correlation scope and traceId are for; three things never to log; and
-what MapHealthChecks("/health") returns when a dependency is down. Score
-me at the end and re-ask anything I missed.
+Add correlation to my ASP.NET Core library API. Write middleware that reads an incoming X-Correlation-Id header only if it is short and made of safe characters, otherwise generates a new identifier; stores it in HttpContext.Items and in a logging scope with BeginScope so every log line in the request carries it; echoes it in a response header; and keeps it distinct from HttpContext.TraceIdentifier and from the current Activity trace identifier, explaining when each one is the right search key. Place the middleware first in the pipeline so the exception handler logs inside the scope. Never trust a huge or hostile header value, and never log the Authorization header or any token while doing this. Acceptance checks: one search by the correlation identifier returns every log line for a request in order; a hostile oversized header is replaced, not stored; the 404 and 500 problem details bodies still carry a traceId.
 ```
-Acceptance checks: questions arrive one at a time with predictions before answers; 400/404/409/500 predictions are all covered; the health-check answer is 503 Unhealthy; final score plus a re-ask of missed questions.
 
+### DotNet4-P5 · Quiz: expected, unexpected, or never log? (review)
+
+```text
+Quiz me on .NET error handling and logging, one question at a time, and wait for my answer before revealing the correct one. Use a library API at /api/books. Cover: predict 400, 404 or 500 for invalid input, a missing book and a database outage; name the five problem details fields plus one extension; where AddProblemDetails, CustomizeProblemDetails, the IExceptionHandler registration, UseExceptionHandler and UseStatusCodePages go in Program.cs and in what order; rewrite an interpolated log line with a BookId template property; pick the level for a milestone, a handled retry and an unhandled exception; the difference between a client correlation header, TraceIdentifier and Activity; three things never to log; and what a health endpoint returns when it has a real dependency check that fails versus when it has no checks at all. Score me at the end and re-ask anything I missed. Acceptance checks: questions arrive one at a time with predictions before answers; the health-check answers are 503 with a failing dependency check and 200 with no checks registered.
+```
 
 ## Worked example
-`GET /api/books/1` → `200` + BookDto JSON · missing id → `404` · empty list → `200 []` (never 404).
+`GET /api/books/999` gives `404` application/problem+json: type about:blank, title "Book not found", status 404, detail "No book with id 999.", instance "/api/books/999", plus a traceId extension · invalid POST (empty Title, AuthorId 0) gives automatic `400` with an errors object naming Title and AuthorId, action never runs · a forced exception gives generic `500` problem details with traceId and no stack trace, and exactly one Error log with the full exception · searching BookId = 999 or the quoted traceId finds the request · empty list gives `200 []` (never 404) · /health gives `200` with no dependency check, `503` when a real dependency check fails.
